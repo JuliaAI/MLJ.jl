@@ -19,12 +19,11 @@ core model wrappers and some common transformers are immediately available; do
   checking how MLJ interprets your data. Generally required for any MLJ workflow.
 
 - StatisticalMeasures.jl: MLJ-compatible measures (metrics) for machine learning,
-  confusion matrices, ROC curves.
+  confusion matrices, ROC curves, precision-recall curves.
 
 - MLJModels.jl: Hosts the MLJ Model Registry and the associated model search tools,
   `models(...)` and `matching(...)`. Provides the `@load` macro for loading model
-  code. Provides dummy models, such as `ConstantClassifier`, and the
-  `BinaryThresholdPredictor` wrapper.
+  code. Provides dummy models, such as `ConstantClassifier`.
 
 - MLJTransforms: Makes immediately available common data preprocessing operations, such as
   categorical feature encoding.
@@ -42,8 +41,8 @@ core model wrappers and some common transformers are immediately available; do
   `RecursiveFeatureSelection`.
 
 - MLJWrappers.jl: Provides the lightweight `Transformer` wrapper for supervised models
-  intended as transformers in model pipelines (e.g., instances of
-  `RecursiveFeatureElimination`).
+  intended as transformers in model pipelines, and the `BinaryThresholdPredictor` wrapper,
+  for converting probabilistic predictors into point predictors.
 
 - OpenML.jl: Tool for grabbing datasets from OpenML.org
 
