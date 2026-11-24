@@ -23,8 +23,6 @@ jobs:
           - '1' # automatically expands to the latest stable 1.x release of Julia.
         os:
           - ubuntu-latest
-        arch: # TODO: delete the `arch`
-          - x64 # TODO: delete the `arch`
     steps:
       - name: Determine if PR is from a fork
         run: |
