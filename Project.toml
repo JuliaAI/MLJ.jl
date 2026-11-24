@@ -55,7 +55,7 @@ StatisticalMeasures = "0.3"
 Statistics = "<0.0.1, 1"
 StatsBase = "0.32,0.33, 0.34"
 Tables = "0.2,1.0"
-julia = "1.6"
+julia = "1.10"
 
 [extras]
 EvoTrees = "f6006082-12f8-11e9-0c9c-0d5d367ab1e5"
