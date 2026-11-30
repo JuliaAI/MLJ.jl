@@ -5,8 +5,14 @@ selected losses or scores, using the [`evaluate`](@ref) or [`evaluate!`](@ref) m
 For more on available performance measures, see [Performance
 Measures](performance_measures.md).
 
-In addition to hold-out and cross-validation, the user can specify an explicit list of
-train/test pairs of row indices for resampling, or define new resampling strategies.
+In addition to standard resampling strategies, such as a simple hold-out and
+cross-validation, the user can specify an explicit list of train/test pairs of row
+indices, or define their own resampling strategies.
+
+The third party package
+[DataSplits.jl](https://davide-grheco.github.io/DataSplits.jl/stable/) also provides tools
+for creating data splits, and its documentation gives examples of how to pass on those
+splits to `evaluate`/`evaluate!`.
 
 For externally logging the outcomes of performance evaluation experiments, see [Logging
 Workflows](@ref)
