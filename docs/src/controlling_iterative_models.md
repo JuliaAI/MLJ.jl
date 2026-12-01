@@ -40,13 +40,18 @@ using MLJ
 X, y = make_moons(100, rng=123, noise=0.5)
 EvoTreeClassifier = @load EvoTreeClassifier verbosity=0
 
-iterated_model = IteratedModel(model=EvoTreeClassifier(rng=123, eta=0.005),
-                               resampling=Holdout(),
-                               measures=log_loss,
-                               controls=[Step(5),
-                                         Patience(2),
-                                         NumberLimit(100)],
-                               retrain=true)
+iterated_model = IteratedModel(
+    EvoTreeClassifier(seed=123, eta=0.005);
+    resampling=Holdout(),
+    measures=log_loss,
+    controls=[
+    Step(5),
+    WithLossDo(loss -> @show loss),
+        Patience(2),
+        NumberLimit(100),
+    ],
+    retrain=true,
+)
 
 mach = machine(iterated_model, X, y)
 nothing # hide
@@ -56,15 +61,27 @@ nothing # hide
 fit!(mach)
 ```
 
-As detailed under [`IteratedModel`](@ref MLJIteration.IteratedModel)
-below, the specified `controls` are repeatedly applied in sequence to
-a *training machine*, constructed under the hood, until one of the
-controls triggers a stop. Here `Step(5)` means "Compute 5 more
-iterations" (in this case starting from none); `Patience(2)` means
-"Stop at the end of the control cycle if there have been 2 consecutive
-drops in the log loss"; and `NumberLimit(100)` is a safeguard ensuring
-a stop after 100 control cycles (500 iterations). See [Controls
-provided](@ref) below for a complete list.
+As detailed under [`IteratedModel`](@ref MLJIteration.IteratedModel) below, the specified
+`controls` are repeatedly applied in sequence to a *training machine*, constructed under
+the hood, until one of the controls triggers a stop. Here `Step(5)` means "Compute 5 more
+iterations" (in this case starting from none); `Patience(2)` means "Stop at the end of the
+control cycle if there have been 2 consecutive drops in the log loss"; and
+`NumberLimit(100)` is a safeguard ensuring a stop after 100 control cycles (500
+iterations). See [Controls provided](@ref) below for a complete list.
+
+For each control it's evolving internal state is recorded in a *trace* accessed like this:
+
+```@repl gree
+traces = report(mach).traces
+```
+
+```@repl gree
+traces[2]
+```
+
+```@repl gree
+traces[2].loss[1:4]
+```
 
 Because iteration is implemented as a wrapper, the "self-iterating"
 model can be evaluated using cross-validation, say, and the number of
@@ -86,53 +103,51 @@ frequently be more efficient than a direct two-parameter search.
 
 ## Controls provided
 
-In the table below, `mach` is the *training machine* being iterated,
-constructed by binding the supplied data to the `model` specified in
-the `IteratedModel` wrapper, but trained in each iteration on a subset
-of the data, according to the value of the `resampling`
-hyper-parameter of the wrapper (using all data if `resampling=nothing`).
+[`IteratedModel`](@ref) supports all the controls, including stopping critera and control
+wrappers, provided by
+[IterationControl.jl](https://juliaai.github.io/IterationControl.jl/stable/), as shown in
+[these tables](https://juliaai.github.io/IterationControl.jl/stable/controls/), with
+exception of the `Data` control.
 
-| control                                                           | description                                                                            | can trigger a stop |
-|-------------------------------------------------------------------|----------------------------------------------------------------------------------------|--------------------|
-|                                                                   |                                                                                        |                    |
-| [`Step`](@ref)`(n=1)`                                             | Train model for `n` more iterations                                                    | no                 |
-| [`TimeLimit`](@ref)`(t=0.5)`                                      | Stop after `t` hours                                                                   | yes                |
-| [`NumberLimit`](@ref)`(n=100)`                                    | Stop after `n` applications of the control                                             | yes                |
-| [`NumberSinceBest`](@ref)`(n=6)`                                  | Stop when best loss occurred `n` control applications ago                              | yes                |
-| [`InvalidValue`](@ref)`()`                                        | Stop when `NaN`, `Inf` or `-Inf` loss/training loss encountered                        | yes                |
-| [`Threshold`](@ref)`(value=0.0)`                                  | Stop when `loss < value`                                                               | yes                |
-| [`GL`](@ref)`(alpha=2.0)`                                         | † Stop after the "generalization loss (GL)" exceeds `alpha`                            | yes                |
-| [`PQ`](@ref)`(alpha=0.75, k=5)`                                   | † Stop after "progress-modified GL" exceeds `alpha`                                    | yes                |
-| [`Patience`](@ref)`(n=5)`                                         | † Stop after `n` consecutive loss increases                                            | yes                |
-| [`Warmup`](@ref)`(c; n=1)`                                        | Wait for `n` loss updates before checking criteria `c`                                 | no                 |
-| [`Info`](@ref)`(f=identity)`                                      | Log to `Info` the value of `f(mach)`, where `mach` is current machine                  | no                 |
-| [`Warn`](@ref)`(predicate; f="")`                                 | Log to `Warn` the value of `f` or `f(mach)`, if `predicate(mach)` holds                | no                 |
-| [`Error`](@ref)`(predicate; f="")`                                | Log to `Error` the value of `f` or `f(mach)`, if `predicate(mach)` holds and then stop | yes                |
-| [`Callback`](@ref)`(f=mach->nothing)`                             | Call `f(mach)`                                                                         | yes                |
-| [`WithNumberDo`](@ref)`(f=n->@info(n))`                           | Call `f(n + 1)` where `n` is the number of complete control cycles so far              | yes                |
-| [`WithIterationsDo`](@ref)`(f=i->@info("iterations: $i"))`        | Call `f(i)`, where `i` is total number of iterations                                   | yes                |
-| [`WithLossDo`](@ref)`(f=x->@info("loss: $x"))`                    | Call `f(loss)` where `loss` is the current loss                                        | yes                |
-| [`WithTrainingLossesDo`](@ref)`(f=v->@info(v))`                   | Call `f(v)` where `v` is the current batch of training losses                          | yes                |
-| [`WithEvaluationDo`](@ref)`(f->e->@info("evaluation: $e))`        | Call `f(e)` where `e` is the current performance evaluation object                     | yes                |
-| [`WithFittedParamsDo`](@ref)`(f->fp->@info("fitted_params: $fp))` | Call `f(fp)` where `fp` is fitted parameters of training machine                       | yes                |
-| [`WithReportDo`](@ref)`(f->e->@info("report: $e))`                | Call `f(r)` where `r` is the training machine report                                   | yes                |
-| [`WithModelDo`](@ref)`(f->m->@info("model: $m))`                  | Call `f(m)` where `m` is the model, which may be mutated by `f`                        | yes                |
-| [`WithMachineDo`](@ref)`(f->mach->@info("report: $mach))`         | Call `f(mach)` wher `mach` is the training machine in its current state                | yes                |
-| [`Save`](@ref)`(filename="machine.jls")`                          | Save current training machine to `machine1.jls`, `machine2.jsl`, etc                   | yes                |
+!!! note
 
-> Table 1. Atomic controls. Some advanced options are omitted.
+    Mentions of a  "model" in those tables and the IterationControl.jl documentation
+        actually refers to the
+        *training machine* being iterated. This is the machine constructed by binding the
+        supplied data to the `model`
+    specified in `IteratedModel(model, controls=..., resampling=...)`, but trained in
+        each iteration on a
+        subset of the
+    data, according to the value of the `resampling` hyper-parameter of the wrapper.
 
-† For more on these controls see [Prechelt, Lutz
- (1998)](https://link.springer.com/chapter/10.1007%2F3-540-49430-8_3):
- "Early Stopping - But When?", in *Neural Networks: Tricks of the
- Trade*, ed. G. Orr, Springer.
+The `controls` specified in the wrapper must
+always include a [`Step`](@ref) control.
 
-**Stopping option.** All the following controls trigger a stop if the
-provided function `f` returns `true` and `stop_if_true=true` is
-specified in the constructor: `Callback`, `WithNumberDo`,
-`WithLossDo`, `WithTrainingLossesDo`.
 
-There are also three control wrappers to modify a control's behavior:
+## MLJ-specific controls
+
+Additional controls specific to MLJ are tabulated below. In the table, `mach` is the
+training machine, as defined in the note above.
+
+Refer to the individual document strings for some omitted advanced options.
+
+| control                                    | description                                                                                     | can trigger a stop |
+|--------------------------------------------|-------------------------------------------------------------------------------------------------|--------------------|
+|                                            |                                                                                                 |                    |
+| [`WithEvaluationDo`](@ref)`(f=identity)`   | Call `f(e)` where `e` is the current performance evaluation object                              | yes                |
+| [`WithFittedParamsDo`](@ref)`(f=identity)` | Call `f(fp)` where `fp` is fitted parameters of training machine                                | yes                |
+| [`WithReportDo`](@ref)`(f=identity)`       | Call `f(r)` where `r` is the training machine report                                            | yes                |
+| [`WithModelDo`](@ref)`(f=identity)`        | Call `f(m)` where `m` is the model, which may be mutated by `f`                                 | yes                |
+| [`WithMachineDo`](@ref)`(f=identity)`      | Call `f(mach)` wher `mach` is the training machine in its current state (same as `Callback(f)`) | yes                |
+| [`Save`](@ref)`(filename="machine.jls")`   | Save current training machine to `machine1.jls`, `machine2.jsl`, etc                            | yes                |
+
+> Table 1. MLJ-specific controls. Some advanced options are omitted.
+
+**Stopping option.** All the above controls with the `f` options trigger a stop if `f`
+returns `true` and `stop_if_true=true` is specified in the constructor: `Callback`,
+`WithNumberDo`, `WithLossDo`, `WithTrainingLossesDo`.
+
+There are also control wrappers to modify a control's behavior:
 
 wrapper                                                                    | description
 ---------------------------------------------------------------------------|-------------------------------------------------------------------------
@@ -191,14 +206,18 @@ X, y = @load_boston;
 RidgeRegressor = @load RidgeRegressor pkg=MLJLinearModels verbosity=0
 model = RidgeRegressor()
 r = range(model, :lambda, lower=-1, upper=2, scale=x->10^x)
-self_tuning_model = TunedModel(model=model,
-                               tuning=RandomSearch(rng=123),
-                               resampling=CV(nfolds=6),
-                               range=r,
-                               measure=mae);
-iterated_model = IteratedModel(model=self_tuning_model,
-                               resampling=nothing,
-                               control=[Step(1), NumberSinceBest(20), NumberLimit(1000)])
+self_tuning_model = TunedModel(
+    model;
+    tuning=RandomSearch(rng=123),
+    resampling=CV(nfolds=6),
+    range=r,
+    measure=mae,
+)
+iterated_model = IteratedModel(
+    self_tuning_model;
+    resampling=nothing,
+    control=[Step(1), NumberSinceBest(20), NumberLimit(1000)],
+)
 mach = machine(iterated_model, X, y)
 nothing # hide
 ```
@@ -409,6 +428,8 @@ end
 
 ```@docs
 MLJIteration.IteratedModel
+IterationControl.ControlTrace
+IterationControl.train!
 ```
 
 ### Controls

@@ -11,5 +11,5 @@ The positive class is always the second class returned when calling
 `levels` on the training target `y`.
 
 ```@docs
-MLJModels.BinaryThresholdPredictor
+MLJWrappers.BinaryThresholdPredictor
 ```
