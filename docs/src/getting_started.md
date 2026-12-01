@@ -82,7 +82,7 @@ doc("DecisionTreeClassifier", pkg="DecisionTree")
 
 Assuming the MLJDecisionTreeInterface.jl package is in your load path
 (see [Installation](@ref)) we can use `@load` to import the
-`DecisionTreeClassifier` model type, which we will bind to `Tree`:
+`DecisionTreeClassifier` constructor, which we will bind to `Tree`:
 
 ```@repl doda
 Tree = @load DecisionTreeClassifier pkg=DecisionTree
@@ -384,10 +384,6 @@ target_scitype(model)`.
 Given a model instance, one can inspect the admissible scientific
 types of its input and target, and without loading the code defining
 the model;
-
-```@setup doda
-tree = @load DecisionTreeClassifier pkg=DecisionTree
-```
 
 ```@repl doda
 i = info("DecisionTreeClassifier", pkg="DecisionTree")

@@ -63,7 +63,16 @@ evaluate(pipe, X, y, resampling=CV(nfolds=3), measure=mae)
 To include target transformations in a pipeline, wrap the supervised
 component using [`TransformedTargetModel`](@ref).
 
+To include a supervised model that implements `transform` in a pipeline, wrap the model
+using [`Transformer`](@ref) if it is the output of `transform` that is to be propagated to
+downstream models in the pipeline. Othewise the output of `predict` is propagated. This
+applies, for example, to MLJFlux models, such as `NeuralNetworkClassifier`, being used in
+a model pipeline to perform entity embeddings learned by such models. A demonstration is
+[here](https://fluxml.ai/MLJFlux.jl/dev/common_workflows/entity_embeddings/notebook/).
+
+## Reference
 
 ```@docs
 Pipeline
+MLJWrappers.Transformer
 ```
