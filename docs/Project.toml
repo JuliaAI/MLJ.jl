@@ -23,16 +23,19 @@ StatisticalMeasuresBase = "c062fc1d-0d66-479b-b6ac-8b44719de4cc"
 StatsBase = "2913bbd2-ae8a-5f71-8c99-4fb6c76f3a91"
 TypedTables = "9d95f2ec-7b3d-5a63-8d20-e2491e220bb9"
 
+[sources]
+MLJ = {path = "/Users/anthony/MLJ/MLJ"}
+
 [compat]
 CategoricalArrays = "1.1.1"
 CategoricalDistributions = "0.2.2"
 DataFrames = "1.8.2"
 Distributions = "0.25.130"
 Documenter = "1.17.0"
-EvoTrees = "0.18.7, 0.19"
+EvoTrees = "0.20"
 InteractiveUtils = "1"
-IterationControl = "0.5.4"
-MLJBase = "1.14.0"
+IterationControl = "0.6"
+MLJBase = "1.14"
 MLJClusteringInterface = "0.1.13"
 MLJDecisionTreeInterface = "0.5.0"
 MLJGLMInterface = "0.3.7"

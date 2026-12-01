@@ -1,7 +1,7 @@
 if Base.HOME_PROJECT[] !== nothing
     Base.HOME_PROJECT[] = abspath(Base.HOME_PROJECT[])
 end
-  
+
 using Pkg
 using Documenter
 using MLJ
@@ -16,6 +16,7 @@ import MLJ.MLJTransforms
 import MLJ.MLJEnsembles
 import MLJ.ScientificTypes
 import MLJ.MLJBalancing
+import MLJ.MLJWrappers
 import MLJ.FeatureSelection
 import ScientificTypesBase
 import Distributions
@@ -87,6 +88,7 @@ pages = [
             "thresholding_probabilistic_predictors.md",
         "Target Transformations" => "target_transformations.md",
         "Homogeneous Ensembles" => "homogeneous_ensembles.md",
+        "Recursive Feature Elimination" => "recursive_feature_elimination.md",
         "Freezing Learned Parameters" => "freezing_learned_parameters.md",
     ],
     "Model Composition" => [
@@ -145,6 +147,7 @@ makedocs(
         MLJTransforms,
         MLJEnsembles,
         MLJBalancing,
+        MLJWrappers,
         MLJIteration,
         ScientificTypes,
         MLJModelInterface,

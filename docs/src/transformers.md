@@ -236,6 +236,25 @@ compare[51:58]
 compare[101:108]
 ```
 
+## Supervised models that also transform
+
+Some supervised models also support `transform`. For example, `NeuralNetworkClassifier`,
+and the other MLJFlux.jl models, learn entity embeddings for any `Multiclass` input
+features. These embeddings transform each `Multiclass` feature into several `Continuous`
+features before feeding them into the network, along with the regular `Continuous`
+features. The `transform` method exposes these learned entity embeddings, making them
+avaliable as a preprocessing step for other supervised models that do not support
+`Multiclass` input features. See [this
+section](https://fluxml.ai/MLJFlux.jl/dev/common_workflows/entity_embeddings/notebook/) of
+the MLJFlux documentation for a demonstration.
+
+When a supervised model such as `NeuralNetworkClassifier` is included a model
+[`Pipeline`](@ref) or other composite model, for purposes of carrying out a data
+transformation, it must first be wrapped using [`Transformer`](@ref). This ensurea that it
+is the output of `transform`, and not `predict`, that gets propagated to downstream
+models.
+
+
 ## Reference
 
 ```@docs

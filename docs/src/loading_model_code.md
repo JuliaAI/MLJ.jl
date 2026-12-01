@@ -50,8 +50,8 @@ be repeated (unless you run `Pkg.rm("MLJDecisionTreeInterface")`). You
 are now ready to instantiate a decision tree classifier:
 
 ```julia-repl
-julia> Tree = @load DecisionTree pkg=DecisionTree
-julia> tree = Tree()
+julia> Tree = @load DecisionTree pkg=DecisionTree # defines constructor
+julia> tree = Tree()                              # constructs
 ```
 
 which is equivalent to
