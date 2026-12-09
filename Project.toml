@@ -1,6 +1,6 @@
 name = "MLJ"
 uuid = "add582a8-e3ab-11e8-2d5e-e98b27df1bc7"
-version = "0.23.3"
+version = "0.24.0"
 authors = ["Anthony D. Blaom <anthony.blaom@gmail.com>"]
 
 [deps]
@@ -39,12 +39,12 @@ FeatureSelection = "0.2"
 MLJBalancing = "0.1"
 MLJBase = "1.14"
 MLJEnsembles = "0.4"
-MLJIteration = "0.6"
-MLJModels = "0.18"
+MLJIteration = "0.7"
+MLJModels = "1"
 MLJTestIntegration = "0.5.0"
-MLJTransforms = "0.1.1"
+MLJTransforms = "0.3"
 MLJTuning = "0.8"
-MLJWrappers = "0.1"
+MLJWrappers = "0.2"
 OpenML = "0.2,0.3"
 Pkg = "<0.0.1, 1"
 ProgressMeter = "1.1"
@@ -55,7 +55,7 @@ StatisticalMeasures = "0.3"
 Statistics = "<0.0.1, 1"
 StatsBase = "0.32,0.33, 0.34"
 Tables = "0.2,1.0"
-julia = "1.6"
+julia = "1.10"
 
 [extras]
 EvoTrees = "f6006082-12f8-11e9-0c9c-0d5d367ab1e5"

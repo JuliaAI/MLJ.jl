@@ -41,7 +41,7 @@ Loading and instantiating a gradient tree-boosting model:
 
 ```julia
 using MLJ
-Booster = @load EvoTreeRegressor # loads code defining a model type
+Booster = @load EvoTreeRegressor # loads code defining a constructor `Booster`
 booster = Booster(max_depth=2)   # specify hyper-parameter at construction
 booster.nrounds = 50             # or mutate afterwards
 ```

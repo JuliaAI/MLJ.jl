@@ -71,7 +71,7 @@ MLJ, is the `roc_curve` method. It is  documented
 
 ## Reference
 
-```docs
+```@docs
 StatisticalMeasures.measures
 ```
 
