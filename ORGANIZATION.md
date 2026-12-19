@@ -16,7 +16,7 @@ Use the table below to locate where each part of MLJ's functionality lives:
 | Machines, `evaluate!`, resampling, pipelines, model stacking, learning networks | [MLJBase.jl](https://github.com/JuliaAI/MLJBase.jl) |
 | Model registry, `@load`, `models()`, `matching()` | [MLJModels.jl](https://github.com/JuliaAI/MLJModels.jl) |
 | Performance measures (losses, scores, ROC, confusion matrices) | [StatisticalMeasures.jl](https://github.com/JuliaAI/StatisticalMeasures.jl) |
-| Scientific types (`Continuous`, `Finite`, `Table`, `scitype`, `coerce`) | [ScientificTypesBase.jl](https://github.com/JuliaAI/ScientificTypesBase.jl), [ScientificTypes.jl](https://github.com/JuliaAI/ScientificTypes.jl) |
+| Scientific types (`Continuous`, `OrderedFactor`, `Multiclass`, `Count`, etc; `Table`, `scitype`, `coerce`) | [ScientificTypesBase.jl](https://github.com/JuliaAI/ScientificTypesBase.jl), [ScientificTypes.jl](https://github.com/JuliaAI/ScientificTypes.jl) |
 | Model and measure traits (stubs) | [StatisticalTraits.jl](https://github.com/JuliaAI/StatisticalTraits.jl) |
 | Data preprocessing and encoding transformers | [MLJTransforms.jl](https://github.com/JuliaAI/MLJTransforms.jl) |
 | Hyperparameter tuning (`TunedModel`) | [MLJTuning.jl](https://github.com/JuliaAI/MLJTuning.jl) |
