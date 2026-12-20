@@ -24,7 +24,7 @@ StatsBase = "2913bbd2-ae8a-5f71-8c99-4fb6c76f3a91"
 TypedTables = "9d95f2ec-7b3d-5a63-8d20-e2491e220bb9"
 
 [sources]
-MLJ = {path = "/Users/anthony/MLJ/MLJ"}
+MLJ = {path = ".."}
 
 [compat]
 CategoricalArrays = "1.1.1"
