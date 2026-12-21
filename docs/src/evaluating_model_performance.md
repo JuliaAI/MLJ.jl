@@ -141,6 +141,7 @@ MLJBase.CV
 MLJBase.StratifiedCV
 MLJBase.TimeSeriesCV
 MLJBase.InSample
+MLJBase.TestOnly
 ```
 
 ## Custom resampling strategies
