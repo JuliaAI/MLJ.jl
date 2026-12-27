@@ -108,59 +108,77 @@ d_vec = UnivariateFinite([&quot;no&quot;, &quot;yes&quot;], probs, pool=v)</code
  UnivariateFinite{Multiclass{3}}(no=&gt;0.302, yes=&gt;0.698)
  UnivariateFinite{Multiclass{3}}(no=&gt;0.177, yes=&gt;0.823)
  UnivariateFinite{Multiclass{3}}(no=&gt;0.453, yes=&gt;0.547)
- UnivariateFinite{Multiclass{3}}(no=&gt;0.0674, yes=&gt;0.933)</code></pre><p>Or, equivalently:</p><pre><code class="language-julia hljs">d_vec = UnivariateFinite([&quot;no&quot;, &quot;yes&quot;], yes_probs, augment=true, pool=v)</code></pre><p>For more options, see <a href="#CategoricalDistributions.UnivariateFinite"><code>UnivariateFinite</code></a>.</p><h2 id="Reference"><a class="docs-heading-anchor" href="#Reference">Reference</a><a id="Reference-1"></a><a class="docs-heading-anchor-permalink" href="#Reference" title="Permalink"></a></h2><article><details class="docstring" open="true"><summary id="CategoricalDistributions.UnivariateFinite"><a class="docstring-binding" href="#CategoricalDistributions.UnivariateFinite"><code>CategoricalDistributions.UnivariateFinite</code></a> — <span class="docstring-category">Type</span></summary><section><div><pre><code class="language-julia hljs">UnivariateFinite(support, probs; pool=nothing, augmented=false, ordered=false)
+ UnivariateFinite{Multiclass{3}}(no=&gt;0.0674, yes=&gt;0.933)</code></pre><p>Or, equivalently:</p><pre><code class="language-julia hljs">d_vec = UnivariateFinite([&quot;no&quot;, &quot;yes&quot;], yes_probs, augment=true, pool=v)</code></pre><p>For more options, see <a href="#CategoricalDistributions.UnivariateFinite"><code>UnivariateFinite</code></a>.</p><h2 id="Reference"><a class="docs-heading-anchor" href="#Reference">Reference</a><a id="Reference-1"></a><a class="docs-heading-anchor-permalink" href="#Reference" title="Permalink"></a></h2><article><details class="docstring" open="true"><summary id="CategoricalDistributions.UnivariateFinite"><a class="docstring-binding" href="#CategoricalDistributions.UnivariateFinite"><code>CategoricalDistributions.UnivariateFinite</code></a> — <span class="docstring-category">Type</span></summary><section><div><pre><code class="language-julia hljs">UnivariateFinite(support, probs; pool=nothing, augmented=false, ordered=false)</code></pre><p>Construct a discrete univariate distribution whose finite support is the elements of the vector <code>support</code>, and whose corresponding probabilities are elements of the vector <code>probs</code>. Alternatively, construct an abstract <em>array</em> of <code>UnivariateFinite</code> distributions by choosing <code>probs</code> to be an array of one higher dimension than the array generated.</p><p><code>UnivariateFinite</code> objects can also be constructed from dictionaries; see below. </p><p>Here &quot;probabilities&quot; need not sum to one. The only requirement is that the probabilities have a common type <code>T</code> for which <code>zero(T)</code> is defined. In particular, <code>UnivariateFinite</code> objects implement arbitrary non-negative, signed, or complex measures over finite sets of labeled points. A <code>UnivariateDistribution</code> will be a bona fide probability measure when constructed using the <code>augment=true</code> option (see below) or when <code>fit</code> to data. And to support sampling with <code>rand</code>, probabilities must have a type that implements <code>&gt;</code> and <code>+</code> and these probabilities must be non-negative, support addition, and not all zero, for</p><p>Unless <code>pool</code> is specified, <code>support</code> should have type  <code>AbstractVector{&lt;:CategoricalValue}</code> and all elements are assumed to  share the same categorical pool, which may be larger than <code>support</code>.</p><p><em>Important.</em> All levels of the common pool have associated probabilities, not just those in the specified <code>support</code>. However, these probabilities are always zero (see example below).</p><p>If <code>probs</code> is a matrix, it should have a column for each class (level) in <code>support</code> (or one less, if <code>augment=true</code>). More generally, <code>probs</code> will be an array whose size is of the form <code>(n1, n2, ..., nk, c)</code>, where <code>c = length(support)</code> (or one less, if <code>augment=true</code>) and the constructor then returns an array of <code>UnivariateFinite</code> distributions of size <code>(n1, n2, ..., nk)</code>.</p><pre><code class="language-julia-repl hljs">julia&gt; using CategoricalDistributions, CategoricalArrays, Distributions
 
-Construct a discrete univariate distribution whose finite support is
-the elements of the vector `support`, and whose corresponding
-probabilities are elements of the vector `probs`. Alternatively,
-construct an abstract *array* of `UnivariateFinite` distributions by
-choosing `probs` to be an array of one higher dimension than the array
-generated.
+julia&gt; samples = categorical([&#39;x&#39;, &#39;x&#39;, &#39;y&#39;, &#39;x&#39;, &#39;z&#39;]);
 
-`UnivariateFinite` objects can also be constructed from dictionaries; see below. 
+julia&gt; Distributions.fit(UnivariateFinite, samples)
+UnivariateFinite{Multiclass{3}}(x=&gt;0.6, y=&gt;0.2, z=&gt;0.2)
+           UnivariateFinite{Multiclass{3}}
+     ┌                                        ┐
+   x ┤■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 0.6
+   y ┤■■■■■■■■■■■■ 0.2
+   z ┤■■■■■■■■■■■■ 0.2
+     └                                        ┘
 
-Here &quot;probabilities&quot; need not sum to one. The only requirement is that the probabilities
-have a common type `T` for which `zero(T)` is defined. In particular, `UnivariateFinite`
-objects implement arbitrary non-negative, signed, or complex measures over finite sets of
-labeled points. A `UnivariateDistribution` will be a bona fide probability measure when
-constructed using the `augment=true` option (see below) or when `fit` to data. And to
-support sampling with `rand`, probabilities must have a type that implements `&gt;` and `+`
-and these probabilities must be non-negative, support addition, and not all zero, for
+julia&gt; d = UnivariateFinite([samples[1], samples[end]], [0.1, 0.9])
+UnivariateFinite{Multiclass{3}(x=&gt;0.1, z=&gt;0.9)
+           UnivariateFinite{Multiclass{3}}
+     ┌                                        ┐
+   x ┤■■■■ 0.1
+   z ┤■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 0.9
+     └                                        ┘
 
-Unless `pool` is specified, `support` should have type
- `AbstractVector{&lt;:CategoricalValue}` and all elements are assumed to
- share the same categorical pool, which may be larger than `support`.
+julia&gt; rand(d, 3)
+3-element Vector{CategoricalValue{Char, UInt32}}:
+ &#39;z&#39;
+ &#39;z&#39;
+ &#39;z&#39;
 
-*Important.* All levels of the common pool have associated
-probabilities, not just those in the specified `support`. However,
-these probabilities are always zero (see example below).
+julia&gt; levels(samples)
+3-element CategoricalArray{Char,1,UInt32}:
+ &#39;x&#39;
+ &#39;y&#39;
+ &#39;z&#39;
 
-If `probs` is a matrix, it should have a column for each class (level) in `support` (or
-one less, if `augment=true`). More generally, `probs` will be an array whose size is of
-the form `(n1, n2, ..., nk, c)`, where `c = length(support)` (or one less, if
-`augment=true`) and the constructor then returns an array of `UnivariateFinite`
-distributions of size `(n1, n2, ..., nk)`.
-</code></pre><p>julia-repl julia&gt; using CategoricalDistributions, CategoricalArrays, Distributions</p><p>julia&gt; samples = categorical([&#39;x&#39;, &#39;x&#39;, &#39;y&#39;, &#39;x&#39;, &#39;z&#39;]);</p><p>julia&gt; Distributions.fit(UnivariateFinite, samples) UnivariateFinite{Multiclass{3}}(x=&gt;0.6, y=&gt;0.2, z=&gt;0.2)            UnivariateFinite{Multiclass{3}}      ┌                                        ┐    x ┤■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 0.6    y ┤■■■■■■■■■■■■ 0.2    z ┤■■■■■■■■■■■■ 0.2      └                                        ┘</p><p>julia&gt; d = UnivariateFinite([samples[1], samples[end]], [0.1, 0.9]) UnivariateFinite{Multiclass{3}(x=&gt;0.1, z=&gt;0.9)            UnivariateFinite{Multiclass{3}}      ┌                                        ┐    x ┤■■■■ 0.1    z ┤■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 0.9      └                                        ┘</p><p>julia&gt; rand(d, 3) 3-element Vector{CategoricalValue{Char, UInt32}}:  &#39;z&#39;  &#39;z&#39;  &#39;z&#39;</p><p>julia&gt; levels(samples) 3-element CategoricalArray{Char,1,UInt32}:  &#39;x&#39;  &#39;y&#39;  &#39;z&#39;</p><p>julia&gt; pdf(d, &#39;y&#39;) 0.0</p><pre><code class="language-julia hljs">
-# Specifying a pool
+julia&gt; pdf(d, &#39;y&#39;)
+0.0</code></pre><p><strong>Specifying a pool</strong></p><p>Alternatively, <code>support</code> may be a list of raw (non-categorical) elements if <code>pool</code> is:</p><ul><li><p>some <code>CategoricalArray</code>, <code>CategoricalValue</code> or <code>CategoricalPool</code>, such that <code>support</code> is a subset of <code>levels(pool)</code></p></li><li><p><code>missing</code>, in which case a new categorical pool is created which has <code>support</code> as its only levels.</p></li></ul><p>In the last case, specify <code>ordered=true</code> if the pool is to be considered ordered.</p><pre><code class="language-julia-repl hljs">julia&gt; UnivariateFinite([&#39;x&#39;, &#39;z&#39;], [0.1, 0.9], pool=missing, ordered=true)
+UnivariateFinite{OrderedFactor{2}}(x=&gt;0.1, z=&gt;0.9)
+         UnivariateFinite{OrderedFactor{2}}
+     ┌                                        ┐
+   x ┤■■■■ 0.1
+   z ┤■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 0.9
+     └                                        ┘
 
-Alternatively, `support` may be a list of raw (non-categorical)
-elements if `pool` is:
+julia&gt; samples = categorical([&#39;x&#39;, &#39;x&#39;, &#39;y&#39;, &#39;x&#39;, &#39;z&#39;]);
+julia&gt; d = UnivariateFinite([&#39;x&#39;, &#39;z&#39;], [0.1, 0.9], pool=samples)
+UnivariateFinite{Multiclass{3}}(x=&gt;0.1, z=&gt;0.9)
 
-- some `CategoricalArray`, `CategoricalValue` or `CategoricalPool`,
-  such that `support` is a subset of `levels(pool)`
+     ┌                                        ┐
+   x ┤■■■■ 0.1
+   z ┤■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 0.9
+     └                                        ┘
 
-- `missing`, in which case a new categorical pool is created which has
-  `support` as its only levels.
+julia&gt; pdf(d, &#39;y&#39;) # allowed as `&#39;y&#39; in levels(samples)`
+0.0
 
-In the last case, specify `ordered=true` if the pool is to be
-considered ordered.
-</code></pre><p>julia-repl julia&gt; UnivariateFinite([&#39;x&#39;, &#39;z&#39;], [0.1, 0.9], pool=missing, ordered=true) UnivariateFinite{OrderedFactor{2}}(x=&gt;0.1, z=&gt;0.9)          UnivariateFinite{OrderedFactor{2}}      ┌                                        ┐    x ┤■■■■ 0.1    z ┤■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 0.9      └                                        ┘</p><p>julia&gt; samples = categorical([&#39;x&#39;, &#39;x&#39;, &#39;y&#39;, &#39;x&#39;, &#39;z&#39;]); julia&gt; d = UnivariateFinite([&#39;x&#39;, &#39;z&#39;], [0.1, 0.9], pool=samples) UnivariateFinite{Multiclass{3}}(x=&gt;0.1, z=&gt;0.9)</p><pre><code class="language-julia hljs"> ┌                                        ┐</code></pre><p>x ┤■■■■ 0.1    z ┤■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 0.9      └                                        ┘</p><p>julia&gt; pdf(d, &#39;y&#39;) # allowed as <code>&#39;y&#39; in levels(samples)</code> 0.0</p><p>julia&gt; v = categorical([&#39;x&#39;, &#39;x&#39;, &#39;y&#39;, &#39;x&#39;, &#39;z&#39;, &#39;w&#39;]);</p><p>julia&gt; probs = rand(100, 3); julia&gt; probs = probs ./ sum(probs, dims=2);</p><p>julia&gt; d1 = UnivariateFinite([&#39;x&#39;, &#39;y&#39;, &#39;z&#39;], probs, pool=v) 100-element UnivariateFiniteVector{Multiclass{4}, Char, UInt32, Float64}:  UnivariateFinite{Multiclass{4}}(x=&gt;0.194, y=&gt;0.3, z=&gt;0.505)  UnivariateFinite{Multiclass{4}}(x=&gt;0.727, y=&gt;0.234, z=&gt;0.0391)  UnivariateFinite{Multiclass{4}}(x=&gt;0.674, y=&gt;0.00535, z=&gt;0.321)    ⋮  UnivariateFinite{Multiclass{4}}(x=&gt;0.292, y=&gt;0.339, z=&gt;0.369)</p><pre><code class="language-julia hljs">
-# Probability augmentation
+julia&gt; v = categorical([&#39;x&#39;, &#39;x&#39;, &#39;y&#39;, &#39;x&#39;, &#39;z&#39;, &#39;w&#39;]);
 
-If `augment=true` the provided array is augmented by inserting
-appropriate elements *ahead* of those provided, along the last
-dimension of the array. This means the user only provides probabilities
-for the classes `c2, c3, ..., cn`. The class `c1` probabilities are
-chosen so that each `UnivariateFinite` distribution in the returned
-array is a bona fide probability distribution.
-</code></pre><p>julia-repl julia&gt; UnivariateFinite([0.1, 0.2, 0.3], augment=true, pool=missing) 3-element UnivariateFiniteArray{Multiclass{2}, String, UInt8, Float64, 1}:  UnivariateFinite{Multiclass{2}}(class<em>1=&gt;0.9, class</em>2=&gt;0.1)  UnivariateFinite{Multiclass{2}}(class<em>1=&gt;0.8, class</em>2=&gt;0.2)  UnivariateFinite{Multiclass{2}}(class<em>1=&gt;0.7, class</em>2=&gt;0.3)</p><p>julia&gt; d2 = UnivariateFinite([&#39;x&#39;, &#39;y&#39;, &#39;z&#39;], probs[:, 2:end], augment=true, pool=v); julia&gt; pdf(d1, levels(v)) ≈ pdf(d2, levels(v)) true ```</p><hr/><pre><code class="language-julia hljs">UnivariateFinite(prob_given_class; pool=nothing, ordered=false)</code></pre><p>Construct a discrete univariate distribution whose finite support is the set of keys of the provided dictionary, <code>prob_given_class</code>, and whose values specify the corresponding probabilities.</p><p>The type requirements on the keys of the dictionary are the same as the elements of <code>support</code> given above with this exception: if non-categorical elements (raw labels) are used as keys, then <code>pool=...</code> must be specified and cannot be <code>missing</code>.</p><p>If the values (probabilities) are arrays instead of scalars, then an abstract array of <code>UnivariateFinite</code> elements is created, with the same size as the array.</p></div><a class="docs-sourcelink" target="_blank" href="https://github.com/JuliaAI/CategoricalDistributions.jl/blob/v0.2.2/src/types.jl#L180-L340">source</a></section></details></article></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../mlj_cheatsheet/">« MLJ Cheatsheet</a><a class="docs-footer-nextpage" href="../preparing_data/">Preparing Data »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Wednesday 9 December 2026 03:25">Wednesday 9 December 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+julia&gt; probs = rand(100, 3);
+julia&gt; probs = probs ./ sum(probs, dims=2);
+
+julia&gt; d1 = UnivariateFinite([&#39;x&#39;, &#39;y&#39;, &#39;z&#39;], probs, pool=v)
+100-element UnivariateFiniteVector{Multiclass{4}, Char, UInt32, Float64}:
+ UnivariateFinite{Multiclass{4}}(x=&gt;0.194, y=&gt;0.3, z=&gt;0.505)
+ UnivariateFinite{Multiclass{4}}(x=&gt;0.727, y=&gt;0.234, z=&gt;0.0391)
+ UnivariateFinite{Multiclass{4}}(x=&gt;0.674, y=&gt;0.00535, z=&gt;0.321)
+   ⋮
+ UnivariateFinite{Multiclass{4}}(x=&gt;0.292, y=&gt;0.339, z=&gt;0.369)</code></pre><p><strong>Probability augmentation</strong></p><p>If <code>augment=true</code> the provided array is augmented by inserting appropriate elements <em>ahead</em> of those provided, along the last dimension of the array. This means the user only provides probabilities for the classes <code>c2, c3, ..., cn</code>. The class <code>c1</code> probabilities are chosen so that each <code>UnivariateFinite</code> distribution in the returned array is a bona fide probability distribution.</p><pre><code class="language-julia-repl hljs">julia&gt; UnivariateFinite([0.1, 0.2, 0.3], augment=true, pool=missing)
+3-element UnivariateFiniteArray{Multiclass{2}, String, UInt8, Float64, 1}:
+ UnivariateFinite{Multiclass{2}}(class_1=&gt;0.9, class_2=&gt;0.1)
+ UnivariateFinite{Multiclass{2}}(class_1=&gt;0.8, class_2=&gt;0.2)
+ UnivariateFinite{Multiclass{2}}(class_1=&gt;0.7, class_2=&gt;0.3)
+
+julia&gt; d2 = UnivariateFinite([&#39;x&#39;, &#39;y&#39;, &#39;z&#39;], probs[:, 2:end], augment=true, pool=v);
+julia&gt; pdf(d1, levels(v)) ≈ pdf(d2, levels(v))
+true</code></pre><hr/><pre><code class="language-julia hljs">UnivariateFinite(prob_given_class; pool=nothing, ordered=false)</code></pre><p>Construct a discrete univariate distribution whose finite support is the set of keys of the provided dictionary, <code>prob_given_class</code>, and whose values specify the corresponding probabilities.</p><p>The type requirements on the keys of the dictionary are the same as the elements of <code>support</code> given above with this exception: if non-categorical elements (raw labels) are used as keys, then <code>pool=...</code> must be specified and cannot be <code>missing</code>.</p><p>If the values (probabilities) are arrays instead of scalars, then an abstract array of <code>UnivariateFinite</code> elements is created, with the same size as the array.</p></div><a class="docs-sourcelink" target="_blank" href="https://github.com/JuliaAI/CategoricalDistributions.jl/blob/v0.2.4/src/types.jl#L179-L338">source</a></section></details></article></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../mlj_cheatsheet/">« MLJ Cheatsheet</a><a class="docs-footer-nextpage" href="../preparing_data/">Preparing Data »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 27 December 2026 20:31">Sunday 27 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
