@@ -318,3 +318,55 @@ An in-depth view of MLJ's model composition design:
       primaryClass={cs.LG}
 }
 ```
+
+
+## Contributing to MLJ
+
+Contributions to MLJ are most welcome. Queries can be made through
+issues or the Julia [Slack channel](https://julialang.org/slack/), `#mlj`.
+
+- [Roadmap](https://github.com/JuliaAI/MLJ.jl/blob/dev/ROADMAP.md)
+- [Code Organization](https://github.com/JuliaAI/MLJ.jl/blob/dev/ORGANIZATION.md)
+- Issues: Currently issues are split between [MLJ
+  issues](https://github.com/JuliaAI/MLJ.jl/issues) and issues in all other
+  repositories, collected in [this GitHub
+  Project](https://github.com/orgs/JuliaAI/projects/1).
+
+### Conventions
+
+Most larger MLJ repositories follow
+[this](https://nvie.com/posts/a-successful-git-branching-model/) git
+workflow. In all cases please make **all pull requests to the default
+branch** of the appropriate repo (the branch appearing on the repo's
+landing page). This is `dev` for larger repos, and `master`
+otherwise. This includes changes to documentation.
+
+Contributors are kindly requested to adhere to the
+[Blue](https://github.com/invenia/BlueStyle) style guide, with line
+widths capped at 92 characters.
+
+### Brief Design Overview
+
+MLJ has a basement level *model* interface, which must be implemented
+for each new learning algorithm. Formally, each model is a `mutable
+struct` storing hyperparameters and the implementer defines
+model-dispatched `fit` and `predict`/`transform` methods; for details,
+see [Adding Models for General Use](adding_models_for_general_use.md). The
+general user interacts using *machines* which bind models with data
+and have an internal state reflecting the outcomes of applying `fit!`
+and `predict`/`transform` methods on them. The model interface is pure
+"functional"; the machine interface more "object-oriented".
+
+A generalization of machine, called a *nodal* machine, is a key
+element of *learning networks* which combine several models together,
+and form the basis for specifying new composite model types. See
+[Composing Models](composing_models.md) for more on these.
+
+MLJ code is spread over [multiple
+repositories](https://github.com/JuliaAI/MLJ.jl/blob/dev/ORGANIZATION.md).
+
+### MLJ Package Components
+
+```@docs
+MLJ
+```
