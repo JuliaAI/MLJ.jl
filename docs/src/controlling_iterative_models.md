@@ -143,21 +143,6 @@ Refer to the individual document strings for some omitted advanced options.
 
 > Table 1. MLJ-specific controls. Some advanced options are omitted.
 
-**Stopping option.** All the above controls with the `f` options trigger a stop if `f`
-returns `true` and `stop_if_true=true` is specified in the constructor: `Callback`,
-`WithNumberDo`, `WithLossDo`, `WithTrainingLossesDo`.
-
-There are also control wrappers to modify a control's behavior:
-
-wrapper                                                                    | description
----------------------------------------------------------------------------|-------------------------------------------------------------------------
-[`IterationControl.skip`](@ref)`(control, predicate=1)`                    | Apply `control` every `predicate` applications of the control wrapper (can also be a function; see doc-string)
-[`IterationControl.louder`](@ref IterationControl.louder)`(control, by=1)` | Increase the verbosity level of `control` by the specified value (negative values lower verbosity)
-[`IterationControl.with_state_do`](@ref)`(control; f=...)`                 | Apply control *and* call `f(x)` where `x` is the internal state of control; useful for debugging. Default `f` logs state to `Info`. **Warning**: internal control state is not yet part of the public API.
-[`IterationControl.composite`](@ref)`(controls...)`                        | Apply each `control` in `controls` in sequence; used internally by IterationControl.jl
-
-> Table 2. Wrapped controls
-
 
 ## Using training losses, and controlling model tuning
 
