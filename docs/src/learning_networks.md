@@ -653,6 +653,74 @@ mach = machine(tuned_composite_e, X, y) |> fit!
 report(mach).best_model
 ```
 
+### Example 6: Models trained on different views of the data
+
+You can train different component models on different subsets (views) of the input columns
+using `FeatureSelector`, and combine their predictions:
+
+```@example 43
+using MLJ
+import MLJBase
+
+mutable struct TwoViewRegressor <: DeterministicNetworkComposite
+    model1
+    model2
+    features1::Vector{Symbol}
+    features2::Vector{Symbol}
+end
+
+function MLJBase.prefit(composite::TwoViewRegressor, verbosity, X, y)
+    Xs = source(X)
+    ys = source(y)
+
+    X1 = transform(machine(FeatureSelector(features=composite.features1), Xs), Xs)
+    X2 = transform(machine(FeatureSelector(features=composite.features2), Xs), Xs)
+
+    y1 = predict(machine(composite.model1, X1, ys), X1)
+    y2 = predict(machine(composite.model2, X2, ys), X2)
+
+    yhat = 0.5 * y1 + 0.5 * y2
+    return (predict=yhat,)
+end
+
+X, y = make_regression(50, 4)
+model = TwoViewRegressor(
+    DeterministicConstantRegressor(),
+    DeterministicConstantRegressor(),
+    [:x1, :x2],
+    [:x3, :x4],
+)
+mach = machine(model, X, y) |> fit!
+predict(mach, X)
+```
+
+### Example 7: Chaining static transformers with multiple inputs
+
+For a `StaticNetworkComposite` that accepts multiple inputs in `transform(mach, X1, X2)`,
+define a single `source()` node (which receives the tuple `(X1, X2)` at `transform` time)
+and extract each input before chaining transformations:
+
+```@example 44
+using MLJ
+import MLJBase
+
+mutable struct StaticChain <: StaticNetworkComposite
+    scale::Float64
+end
+
+function MLJBase.prefit(composite::StaticChain, verbosity)
+    Xs = source()
+    x1 = node(first, Xs)
+    x2 = node(last, Xs)
+    combined = node((a, b) -> a .+ b, x1, x2)
+    scaled = node(z -> composite.scale .* z, combined)
+    return (transform=scaled,)
+end
+
+mach = machine(StaticChain(2.0))
+transform(mach, [1.0, 2.0], [3.0, 4.0])
+```
+
 ## More on defining new nodes
 
 Overloading ordinary functions for nodes has already been discussed [above](@ref
