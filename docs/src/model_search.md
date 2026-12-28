@@ -117,6 +117,16 @@ models() do model
 end
 ```
 
+!!! note "Why doesn't a model show up in `models(matching(X, y))`?"
+    `matching(X, y)` checks whether a model accepts the **current** scientific types
+    of `X` and `y` without any preprocessing. If `X` contains `Multiclass` or
+    `OrderedFactor` columns (or `Count` columns), models that require `Continuous`
+    inputs will be excluded from `models(matching(X, y))` even though they can be
+    used after encoding `X`—for example, in a pipeline with `ContinuousEncoder()` or
+    `OneHotEncoder()`. To see all models matching your target `y` regardless of
+    feature scitypes, inspect `models(m -> m.is_supervised && m.target_scitype >: scitype(y))`
+    or see [Preparing Data](@ref).
+
 ## API
 
 ```@docs
