@@ -48,8 +48,10 @@ log_score
 
 @test Transformer <: Unsupervised
 
-# DataAPI
+# DataAPI & InvertedIndices
 
 describe
+Between
+Not
 
 true

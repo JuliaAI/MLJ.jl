@@ -83,7 +83,8 @@ import Random: AbstractRNG, MersenneTwister
 using ProgressMeter
 using ComputationalResources
 using ComputationalResources: CPUProcesses
-@reexport import DataAPI.describe # extended by MLJBase >= 1.13.0
+@reexport import DataAPI: describe, Between # extended/used by MLJBase
+@reexport import InvertedIndices: Not
 
 # to be extended:
 import MLJBase: fit, update, clean!, fit!, predict, fitted_params,
