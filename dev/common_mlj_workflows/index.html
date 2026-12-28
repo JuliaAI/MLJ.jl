@@ -4,7 +4,7 @@ Pkg.activate(&quot;MyNewEnv&quot;)
 Pkg.add([&quot;MLJ&quot;, &quot;RDatasets&quot;, &quot;DataFrames&quot;, &quot;MLJDecisionTreeInterface&quot;,
     &quot;MLJMultivariateStatsInterface&quot;, &quot;NearestNeighborModels&quot;, &quot;MLJGLMInterface&quot;,
     &quot;Plots&quot;])</code></pre><p>The following starts MLJ and shows the current version of MLJ (you can also use <code>Pkg.status()</code>):</p><pre><code class="language-julia hljs">using MLJ
-MLJ_VERSION</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">v&quot;0.24.0&quot;</code></pre><h2 id="Data-ingestion"><a class="docs-heading-anchor" href="#Data-ingestion">Data ingestion</a><a id="Data-ingestion-1"></a><a class="docs-heading-anchor-permalink" href="#Data-ingestion" title="Permalink"></a></h2><pre><code class="language-julia hljs">import RDatasets
+MLJ_VERSION</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">v&quot;0.24.1&quot;</code></pre><h2 id="Data-ingestion"><a class="docs-heading-anchor" href="#Data-ingestion">Data ingestion</a><a id="Data-ingestion-1"></a><a class="docs-heading-anchor-permalink" href="#Data-ingestion" title="Permalink"></a></h2><pre><code class="language-julia hljs">import RDatasets
 channing = RDatasets.dataset(&quot;boot&quot;, &quot;channing&quot;)</code></pre><pre><code class="language-julia hljs">first(channing, 4) |&gt; pretty</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">┌──────────────────────────────────┬───────┬───────┬───────┬───────┐
 │ Sex                              │ Entry │ Exit  │ Time  │ Cens  │
 │ CategoricalValue{String, UInt32} │ Int32 │ Int32 │ Int32 │ Int32 │
@@ -216,7 +216,7 @@ evaluate(knn, X, y,
   per_fold, per_observation,
   fitted_params_per_fold, report_per_fold,
   train_test_rows, resampling, repeats
-Tag: KNNRegressor-680
+Tag: KNNRegressor-723
 Extract:
 ┌───┬────────────────────────┬───────────┬─────────────┬─────────┐
 │<span class="sgr30">   </span>│<span class="sgr30"> measure                </span>│<span class="sgr30"> operation </span>│<span class="sgr30"> measurement </span>│<span class="sgr30"> 1.96*SE </span>│
@@ -259,11 +259,11 @@ Tree = @load DecisionTreeClassifier pkg=DecisionTree</code></pre><pre class="doc
   rng = Random.TaskLocalRNG())</code></pre><p>Bind the model and data together in a <em>machine</em>, which will additionally, store the learned parameters (<em>fitresults</em>) when fit:</p><pre><code class="language-julia hljs">mach = machine(tree, X, y)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">untrained Machine; caches model-specific representations of data
   model: DecisionTreeClassifier(max_depth = 2, …)
   args: 
-    1:	Source @642 ⏎ Table{AbstractVector{Continuous}}
-    2:	Source @422 ⏎ AbstractVector{Multiclass{2}}
+    1:	Source @069 ⏎ Table{AbstractVector{Continuous}}
+    2:	Source @767 ⏎ AbstractVector{Multiclass{2}}
 </code></pre><p>Split row indices into training and evaluation rows:</p><pre><code class="language-julia hljs">train, test = partition(eachindex(y), 0.7); # 70:30 split</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">([1, 2, 3, 4, 5, 6, 7, 8, 9, 10  …  131, 132, 133, 134, 135, 136, 137, 138, 139, 140], [141, 142, 143, 144, 145, 146, 147, 148, 149, 150  …  191, 192, 193, 194, 195, 196, 197, 198, 199, 200])</code></pre><p>Fit on the train data set and evaluate on the test data set:</p><pre><code class="language-julia hljs">fit!(mach, rows=train)
 yhat = predict(mach, X[test,:])
-LogLoss(tol=1e-4)(yhat, y[test])</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">0.538140498872012</code></pre><p>Note <code>LogLoss()</code> has aliases <code>log_loss</code> and <code>cross_entropy</code>.</p><p>Predict on the new data set:</p><pre><code class="language-julia hljs">Xnew = (FL = rand(3), RW = rand(3), CL = rand(3), CW = rand(3), BD = rand(3))
+LogLoss(tol=1e-4)(yhat, y[test])</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">0.5381404988720119</code></pre><p>Note <code>LogLoss()</code> has aliases <code>log_loss</code> and <code>cross_entropy</code>.</p><p>Predict on the new data set:</p><pre><code class="language-julia hljs">Xnew = (FL = rand(3), RW = rand(3), CL = rand(3), CW = rand(3), BD = rand(3))
 predict(mach, Xnew)      # a vector of distributions</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">3-element CategoricalDistributions.UnivariateFiniteVector{Multiclass{2}, String, UInt32, Float64}:
  UnivariateFinite{Multiclass{2}}(B=&gt;0.526, O=&gt;0.474)
  UnivariateFinite{Multiclass{2}}(B=&gt;0.526, O=&gt;0.474)
@@ -278,7 +278,7 @@ predict(mach, Xnew)      # a vector of distributions</code></pre><pre class="doc
   per_fold, per_observation,
   fitted_params_per_fold, report_per_fold,
   train_test_rows, resampling, repeats
-Tag: DecisionTreeClassifier-865
+Tag: DecisionTreeClassifier-771
 Extract:
 ┌──────────────────────┬──────────────┬─────────────┐
 │<span class="sgr30"> measure              </span>│<span class="sgr30"> operation    </span>│<span class="sgr30"> measurement </span>│
@@ -295,7 +295,7 @@ Apply `describe` to this result for a named tuple summary.</code></pre><p>If a m
   per_fold, per_observation,
   fitted_params_per_fold, report_per_fold,
   train_test_rows, resampling, repeats
-Tag: DecisionTreeClassifier-696
+Tag: DecisionTreeClassifier-199
 Extract:
 ┌──────────────────────┬──────────────┬─────────────┐
 │<span class="sgr30"> measure              </span>│<span class="sgr30"> operation    </span>│<span class="sgr30"> measurement </span>│
@@ -311,7 +311,7 @@ Apply `describe` to this result for a named tuple summary.</code></pre><p>Using 
   per_fold, per_observation,
   fitted_params_per_fold, report_per_fold,
   train_test_rows, resampling, repeats
-Tag: DecisionTreeClassifier-250
+Tag: DecisionTreeClassifier-449
 Extract:
 ┌───┬──────────────────────┬──────────────┬─────────────┬─────────┐
 │<span class="sgr30">   </span>│<span class="sgr30"> measure              </span>│<span class="sgr30"> operation    </span>│<span class="sgr30"> measurement </span>│<span class="sgr30"> 1.96*SE </span>│
@@ -336,7 +336,7 @@ evaluate!(mach,
   per_fold, per_observation,
   fitted_params_per_fold, report_per_fold,
   train_test_rows, resampling, repeats
-Tag: DecisionTreeClassifier-371
+Tag: DecisionTreeClassifier-678
 Extract:
 ┌───┬──────────────────────┬──────────────┬─────────────┬─────────┐
 │<span class="sgr30">   </span>│<span class="sgr30"> measure              </span>│<span class="sgr30"> operation    </span>│<span class="sgr30"> measurement </span>│<span class="sgr30"> 1.96*SE </span>│
@@ -348,7 +348,7 @@ Extract:
 ┌───┬───────────────────────┐
 │<span class="sgr30">   </span>│<span class="sgr30"> per_fold              </span>│
 ├───┼───────────────────────┤
-│ A │ [20.5, 8.17, 10.1]    │
+│ A │ [20.5, 8.19, 10.1]    │
 │ B │ [0.348, 0.565, 0.423] │
 └───┴───────────────────────┘
 Apply `describe` to this result for a named tuple summary.</code></pre><p>Changing a hyperparameter and re-evaluating:</p><pre><code class="language-julia hljs">tree.max_depth = 3
@@ -360,7 +360,7 @@ evaluate!(mach,
   per_fold, per_observation,
   fitted_params_per_fold, report_per_fold,
   train_test_rows, resampling, repeats
-Tag: DecisionTreeClassifier-912
+Tag: DecisionTreeClassifier-269
 Extract:
 ┌───┬──────────────────────┬──────────────┬─────────────┬─────────┐
 │<span class="sgr30">   </span>│<span class="sgr30"> measure              </span>│<span class="sgr30"> operation    </span>│<span class="sgr30"> measurement </span>│<span class="sgr30"> 1.96*SE </span>│
@@ -386,19 +386,19 @@ ols = OLS()
 mach =  machine(ols, X, y) |&gt; fit!</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">trained Machine; caches model-specific representations of data
   model: LinearRegressor(fit_intercept = true, …)
   args: 
-    1:	Source @554 ⏎ Table{AbstractVector{Continuous}}
-    2:	Source @411 ⏎ AbstractVector{Continuous}
-</code></pre><p>Get a named tuple representing the learned parameters, human-readable if appropriate:</p><pre><code class="language-julia hljs">fitted_params(mach)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">(features = [:x1, :x2], coef = [0.9875515843990561, -1.9978398397730168], intercept = 0.054976368319879135)</code></pre><p>Get other training-related information:</p><pre><code class="language-julia hljs">report(mach)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">(stderror = [0.008174964415739111, 0.010320491376771436, 0.010483032314009504], dof_residual = 97.0, vcov = [6.68300431986007e-5 -5.063442430190144e-5 -5.3294688954779404e-5; -5.063442430190144e-5 0.00010651254225801358 -1.4504198689874795e-5; -5.3294688954779404e-5 -1.4504198689874795e-5 0.00010989396649656744], deviance = 0.08913803272017373, coef_table = StatsBase.CoefTable(Any[[0.054976368319879135, 0.9875515843990561, -1.9978398397730168], [0.008174964415739111, 0.010320491376771436, 0.010483032314009504], [6.724967293317403, 95.6884268729453, -190.5784299742268], [1.2199595224602673e-9, 7.994209519330422e-98, 1.1043318482807616e-126], [0.03875132689912245, 0.9670682658725205, -2.0186457570663654], [0.07120140974063582, 1.0080349029255917, -1.9770339224796682]], [&quot;Coef.&quot;, &quot;Std. Error&quot;, &quot;t&quot;, &quot;Pr(&gt;|t|)&quot;, &quot;Lower 95%&quot;, &quot;Upper 95%&quot;], [&quot;(Intercept)&quot;, &quot;x1&quot;, &quot;x2&quot;], 4, 3))</code></pre><h2 id="Basic-fit/transform-for-unsupervised-models"><a class="docs-heading-anchor" href="#Basic-fit/transform-for-unsupervised-models">Basic fit/transform for unsupervised models</a><a id="Basic-fit/transform-for-unsupervised-models-1"></a><a class="docs-heading-anchor-permalink" href="#Basic-fit/transform-for-unsupervised-models" title="Permalink"></a></h2><p>Load data:</p><pre><code class="language-julia hljs">X, y = @load_iris  # a table and a vector
+    1:	Source @500 ⏎ Table{AbstractVector{Continuous}}
+    2:	Source @758 ⏎ AbstractVector{Continuous}
+</code></pre><p>Get a named tuple representing the learned parameters, human-readable if appropriate:</p><pre><code class="language-julia hljs">fitted_params(mach)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">(features = [:x1, :x2], coef = [1.0015802246677343, -2.0162598266638248], intercept = 0.06235977415998528)</code></pre><p>Get other training-related information:</p><pre><code class="language-julia hljs">report(mach)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">(stderror = [0.008727612352464055, 0.01060607384022543, 0.011215992526189707], dof_residual = 97.0, vcov = [7.617121737488315e-5 -5.6327549495282004e-5 -6.825535256982719e-5; -5.6327549495282004e-5 0.00011248880230431421 -3.224440179573243e-6; -6.825535256982719e-5 -3.224440179573243e-6 0.00012579848834754336], deviance = 0.08856760304260498, coef_table = StatsBase.CoefTable(Any[[0.06235977415998528, 1.0015802246677343, -2.0162598266638248], [0.008727612352464055, 0.01060607384022543, 0.011215992526189707], [7.145112734341292, 94.43458906245424, -179.7665094690276], [1.6745727737142367e-10, 2.8351808035178724e-97, 3.1377648176189297e-124], [0.04503787956550781, 0.9805301040044625, -2.0385204670847132], [0.07968166875446275, 1.0226303453310062, -1.9939991862429365]], [&quot;Coef.&quot;, &quot;Std. Error&quot;, &quot;t&quot;, &quot;Pr(&gt;|t|)&quot;, &quot;Lower 95%&quot;, &quot;Upper 95%&quot;], [&quot;(Intercept)&quot;, &quot;x1&quot;, &quot;x2&quot;], 4, 3))</code></pre><h2 id="Basic-fit/transform-for-unsupervised-models"><a class="docs-heading-anchor" href="#Basic-fit/transform-for-unsupervised-models">Basic fit/transform for unsupervised models</a><a id="Basic-fit/transform-for-unsupervised-models-1"></a><a class="docs-heading-anchor-permalink" href="#Basic-fit/transform-for-unsupervised-models" title="Permalink"></a></h2><p>Load data:</p><pre><code class="language-julia hljs">X, y = @load_iris  # a table and a vector
 train, test = partition(eachindex(y), 0.97, shuffle=true, rng=123)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">([34, 42, 131, 3, 23, 70, 85, 72, 40, 41  …  139, 10, 58, 100, 65, 95, 64, 122, 132, 20], [62, 50, 71, 75])</code></pre><p>Instantiate and fit the model/machine:</p><pre><code class="language-julia hljs">PCA = @load PCA
 pca = PCA(maxoutdim=2)
 mach = machine(pca, X)
 fit!(mach, rows=train)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">trained Machine; caches model-specific representations of data
   model: PCA(maxoutdim = 2, …)
   args: 
-    1:	Source @061 ⏎ Table{AbstractVector{Continuous}}
-</code></pre><p>Transform selected data bound to the machine:</p><pre><code class="language-julia hljs">transform(mach, rows=test);</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">(x1 = [-0.5084371909914542, 2.7062409239560137, -1.113255605870752, -0.7119249106762177], x2 = [-0.10146683594609285, 0.11678420089298786, -0.08224923245077156, 0.14905484109520176])</code></pre><p>Transform new data:</p><pre><code class="language-julia hljs">Xnew = (sepal_length=rand(3), sepal_width=rand(3),
+    1:	Source @166 ⏎ Table{AbstractVector{Continuous}}
+</code></pre><p>Transform selected data bound to the machine:</p><pre><code class="language-julia hljs">transform(mach, rows=test);</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">(x1 = [-0.5084371909914542, 2.706240923956014, -1.113255605870752, -0.7119249106762175], x2 = [-0.10146683594609271, 0.11678420089298786, -0.08224923245077115, 0.14905484109520148])</code></pre><p>Transform new data:</p><pre><code class="language-julia hljs">Xnew = (sepal_length=rand(3), sepal_width=rand(3),
         petal_length=rand(3), petal_width=rand(3));
-transform(mach, Xnew)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">(x1 = [4.662234552801548, 4.706872647905302, 4.575664639120437], x2 = [-4.357737398124163, -4.846354385038158, -4.468015481833769])</code></pre><h2 id="Inverting-learned-transformations"><a class="docs-heading-anchor" href="#Inverting-learned-transformations">Inverting learned transformations</a><a id="Inverting-learned-transformations-1"></a><a class="docs-heading-anchor-permalink" href="#Inverting-learned-transformations" title="Permalink"></a></h2><pre><code class="language-julia hljs">y = rand(100);
+transform(mach, Xnew)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">(x1 = [4.497754439490893, 4.759640099829476, 5.0687668964466], x2 = [-4.490191529647443, -4.979684358260049, -5.068766208476155])</code></pre><h2 id="Inverting-learned-transformations"><a class="docs-heading-anchor" href="#Inverting-learned-transformations">Inverting learned transformations</a><a id="Inverting-learned-transformations-1"></a><a class="docs-heading-anchor-permalink" href="#Inverting-learned-transformations" title="Permalink"></a></h2><pre><code class="language-julia hljs">y = rand(100);
 stand = Standardizer()
 mach = machine(stand, y)
 fit!(mach)
@@ -461,13 +461,13 @@ forest = EnsembleModel(model=tree, n=300)</code></pre><pre class="documenter-exa
   logger = nothing)</code></pre><p>Bound the wrapped model to data:</p><pre><code class="language-julia hljs">mach = machine(tuned_forest, X, y)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">untrained Machine; does not cache data
   model: ProbabilisticTunedModel(model = ProbabilisticEnsembleModel(model = DecisionTreeClassifier(max_depth = -1, …), …), …)
   args: 
-    1:	Source @435 ⏎ Table{AbstractVector{Continuous}}
-    2:	Source @874 ⏎ AbstractVector{Multiclass{3}}
+    1:	Source @004 ⏎ Table{AbstractVector{Continuous}}
+    2:	Source @053 ⏎ AbstractVector{Multiclass{3}}
 </code></pre><p>Fitting the resultant machine optimizes the hyperparameters specified in <code>range</code>, using the specified <code>tuning</code> and <code>resampling</code> strategies and performance <code>measure</code> (possibly a vector of measures), and retrains on all data bound to the machine:</p><pre><code class="language-julia hljs">fit!(mach)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">trained Machine; does not cache data
   model: ProbabilisticTunedModel(model = ProbabilisticEnsembleModel(model = DecisionTreeClassifier(max_depth = -1, …), …), …)
   args: 
-    1:	Source @435 ⏎ Table{AbstractVector{Continuous}}
-    2:	Source @874 ⏎ AbstractVector{Multiclass{3}}
+    1:	Source @004 ⏎ Table{AbstractVector{Continuous}}
+    2:	Source @053 ⏎ AbstractVector{Multiclass{3}}
 </code></pre><p>Inspecting the optimal model:</p><pre><code class="language-julia hljs">F = fitted_params(mach)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">(best_model = ProbabilisticEnsembleModel(model = DecisionTreeClassifier(max_depth = -1, …), …), best_fitted_params = (fitresult = WrappedEnsemble(atom = DecisionTreeClassifier(max_depth = -1, …), …),))</code></pre><pre><code class="language-julia hljs">F.best_model</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">ProbabilisticEnsembleModel(
   model = DecisionTreeClassifier(
         max_depth = -1, 
@@ -481,16 +481,16 @@ forest = EnsembleModel(model=tree, n=300)</code></pre><pre class="documenter-exa
         feature_importance = :impurity, 
         rng = Random.TaskLocalRNG()), 
   atomic_weights = Float64[], 
-  bagging_fraction = 0.5671562610977313, 
+  bagging_fraction = 0.5, 
   rng = Random.TaskLocalRNG(), 
   n = 300, 
   acceleration = CPU1{Nothing}(nothing), 
   out_of_bag_measure = Any[])</code></pre><p>Inspecting details of tuning procedure:</p><pre><code class="language-julia hljs">r = report(mach);
 keys(r)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">(:best_model, :best_history_entry, :history, :best_report, :plotting)</code></pre><pre><code class="language-julia hljs">r.history[[1,end]]</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">2-element Vector{@NamedTuple{model::MLJEnsembles.ProbabilisticEnsembleModel{MLJDecisionTreeInterface.DecisionTreeClassifier}, measure::Vector{StatisticalMeasuresBase.RobustMeasure{StatisticalMeasuresBase.FussyMeasure{StatisticalMeasuresBase.RobustMeasure{StatisticalMeasures._BrierLossType}, typeof(StatisticalMeasures.l2_check)}}}, measurement::Vector{Float64}, per_fold::Vector{Vector{Float64}}, evaluation::CompactPerformanceEvaluation{MLJEnsembles.ProbabilisticEnsembleModel{MLJDecisionTreeInterface.DecisionTreeClassifier}, Vector{StatisticalMeasuresBase.RobustMeasure{StatisticalMeasuresBase.FussyMeasure{StatisticalMeasuresBase.RobustMeasure{StatisticalMeasures._BrierLossType}, typeof(StatisticalMeasures.l2_check)}}}, Vector{Float64}, Vector{Float64}, Vector{typeof(predict)}, Vector{Vector{Float64}}, Vector{Vector{Vector{Float64}}}, CV}}}:
- (model = ProbabilisticEnsembleModel(model = DecisionTreeClassifier(max_depth = -1, …), …), measure = [BrierLoss()], measurement = [0.1210351111111108], per_fold = [[-0.0, -0.0, 0.17375288888888854, 0.1611111111111105, 0.15594222222222176, 0.23540444444444397]], evaluation = CompactPerformanceEvaluation(&quot;&quot;, 0.121 ± 0.086))
- (model = ProbabilisticEnsembleModel(model = DecisionTreeClassifier(max_depth = -1, …), …), measure = [BrierLoss()], measurement = [0.1209208209876544], per_fold = [[0.042793777777777875, 0.006247111111111226, 0.17816966666666684, 0.14704570370370365, 0.16337444444444438, 0.18789422222222235]], evaluation = CompactPerformanceEvaluation(&quot;&quot;, 0.121 ± 0.067))</code></pre><p>Visualizing these results:</p><pre><code class="language-julia hljs">using Plots
+ (model = ProbabilisticEnsembleModel(model = DecisionTreeClassifier(max_depth = -1, …), …), measure = [BrierLoss()], measurement = [0.11938579938271617], per_fold = [[0.03257222222222242, 0.0064214320987655785, 0.194496888888889, 0.1430822222222223, 0.16461383333333335, 0.1751281975308644]], evaluation = CompactPerformanceEvaluation(&quot;&quot;, 0.119 ± 0.07))
+ (model = ProbabilisticEnsembleModel(model = DecisionTreeClassifier(max_depth = -1, …), …), measure = [BrierLoss()], measurement = [0.12094316563786017], per_fold = [[0.020631111111111284, 0.006945777777777887, 0.21028316049382723, 0.14748755555555554, 0.1694022222222222, 0.1709091666666669]], evaluation = CompactPerformanceEvaluation(&quot;&quot;, 0.121 ± 0.075))</code></pre><p>Visualizing these results:</p><pre><code class="language-julia hljs">using Plots
 plot(mach)</code></pre><p><img src="../img/workflows_tuning_plot.png" alt/></p><p>Predicting on new data using the optimized model trained on all data:</p><pre><code class="language-julia hljs">predict(mach, Xnew)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">3-element CategoricalDistributions.UnivariateFiniteVector{Multiclass{3}, String, UInt32, Float64}:
- UnivariateFinite{Multiclass{3}}(setosa=&gt;0.497, versicolor=&gt;0.473, virginica=&gt;0.03)
+ UnivariateFinite{Multiclass{3}}(setosa=&gt;1.0, versicolor=&gt;0.0, virginica=&gt;0.0)
  UnivariateFinite{Multiclass{3}}(setosa=&gt;1.0, versicolor=&gt;0.0, virginica=&gt;0.0)
  UnivariateFinite{Multiclass{3}}(setosa=&gt;1.0, versicolor=&gt;0.0, virginica=&gt;0.0)</code></pre><h2 id="Constructing-linear-pipelines"><a class="docs-heading-anchor" href="#Constructing-linear-pipelines">Constructing linear pipelines</a><a id="Constructing-linear-pipelines-1"></a><a class="docs-heading-anchor-permalink" href="#Constructing-linear-pipelines" title="Permalink"></a></h2><p><em>Reference:</em>   <a href="../linear_pipelines/#Linear-Pipelines">Linear Pipelines</a></p><p>Constructing a linear (unbranching) pipeline with a <em>learned</em> target transformation/inverse transformation:</p><pre><code class="language-julia hljs">X, y = @load_reduced_ames
 KNN = @load KNNRegressor
@@ -527,7 +527,7 @@ evaluate(pipe, X, y, resampling=Holdout(), measure=RootMeanSquaredError(), verbo
   per_fold, per_observation,
   fitted_params_per_fold, report_per_fold,
   train_test_rows, resampling, repeats
-Tag: DeterministicPipeline-165
+Tag: DeterministicPipeline-301
 Extract:
 ┌────────────────────────┬───────────┬─────────────┐
 │<span class="sgr30"> measure                </span>│<span class="sgr30"> operation </span>│<span class="sgr30"> measurement </span>│
@@ -555,18 +555,18 @@ evaluate!(mach, measure=LogLoss())</code></pre><pre class="documenter-example-ou
   per_fold, per_observation,
   fitted_params_per_fold, report_per_fold,
   train_test_rows, resampling, repeats
-Tag: ProbabilisticEnsembleModel-176
+Tag: ProbabilisticEnsembleModel-725
 Extract:
 ┌──────────────────────┬───────────┬─────────────┬─────────┐
 │<span class="sgr30"> measure              </span>│<span class="sgr30"> operation </span>│<span class="sgr30"> measurement </span>│<span class="sgr30"> 1.96*SE </span>│
 ├──────────────────────┼───────────┼─────────────┼─────────┤
-│ LogLoss(             │ predict   │ 0.64        │ 0.67    │
+│ LogLoss(             │ predict   │ 0.63        │ 0.66    │
 │   tol = 2.22045e-16) │           │             │         │
 └──────────────────────┴───────────┴─────────────┴─────────┘
 ┌────────────────────────────────────────────────┐
 │<span class="sgr30"> per_fold                                       </span>│
 ├────────────────────────────────────────────────┤
-│ [3.89e-15, 3.89e-15, 0.315, 1.65, 1.55, 0.308] │
+│ [3.89e-15, 3.89e-15, 0.297, 1.63, 1.56, 0.304] │
 └────────────────────────────────────────────────┘
 Apply `describe` to this result for a named tuple summary.</code></pre><h2 id="Performance-curves"><a class="docs-heading-anchor" href="#Performance-curves">Performance curves</a><a id="Performance-curves-1"></a><a class="docs-heading-anchor-permalink" href="#Performance-curves" title="Permalink"></a></h2><p>Generate a plot of performance, as a function of some hyperparameter (building on the preceding example)</p><p>Single performance curve:</p><pre><code class="language-julia hljs">r = range(forest, :n, lower=1, upper=1000, scale=:log10)
 curve = learning_curve(mach,
@@ -574,7 +574,7 @@ curve = learning_curve(mach,
                        resampling=Holdout(),
                        resolution=50,
                        measure=LogLoss(),
-                       verbosity=0)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">(parameter_name = &quot;n&quot;, parameter_scale = :log10, parameter_values = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11  …  281, 324, 373, 429, 494, 569, 655, 754, 869, 1000], measurements = [9.611640903764574, 7.25494048986076, 1.846076214775898, 1.8021826694558578, 1.8055603132661304, 1.846076214775898, 1.8803319214041778, 1.9007787426856855, 1.943135681528461, 1.961319340704703  …  1.2396538804773825, 1.2385087281806337, 1.2371346554200982, 1.2494908408677872, 1.2480696404231275, 1.245921314338408, 1.2492070561132036, 1.2495813336156865, 1.2464338126860894, 1.2428196648139787])</code></pre><pre><code class="language-julia hljs">using Plots
+                       verbosity=0)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">(parameter_name = &quot;n&quot;, parameter_scale = :log10, parameter_values = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11  …  281, 324, 373, 429, 494, 569, 655, 754, 869, 1000], measurements = [8.009700753137146, 6.608003121338145, 5.779145039533648, 4.953159089654939, 1.2096017430428403, 1.229909247084511, 1.2383107594482492, 1.1720593230945, 1.163489589831724, 1.1600379343741505  …  1.2172917917355282, 1.2191461597648, 1.2243469850165523, 1.2209513096569895, 1.2204268371204345, 1.220919679513323, 1.2271167139916057, 1.2266527494422734, 1.2314258729273428, 1.2305153446876376])</code></pre><pre><code class="language-julia hljs">using Plots
 plot(curve.parameter_values, curve.measurements,
      xlab=curve.parameter_name, xscale=curve.parameter_scale)</code></pre><p><img src="../img/workflows_learning_curve.png" alt/></p><p>Multiple curves:</p><pre><code class="language-julia hljs">curve = learning_curve(mach,
                        range=r,
@@ -583,5 +583,5 @@ plot(curve.parameter_values, curve.measurements,
                        resolution=50,
                        rng_name=:rng,
                        rngs=4,
-                       verbosity=0)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">(parameter_name = &quot;n&quot;, parameter_scale = :log10, parameter_values = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11  …  281, 324, 373, 429, 494, 569, 655, 754, 869, 1000], measurements = [7.20873067782343 4.805820451882287 4.004850376568572 8.009700753137146; 7.20873067782343 4.805820451882287 4.004850376568572 8.009700753137146; … ; 1.234038468756605 1.214888417387778 1.2668045215080619 1.2647958078871244; 1.2317417864502587 1.2176582777689495 1.2684777884657767 1.2625588268954029])</code></pre><pre><code class="language-julia hljs">plot(curve.parameter_values, curve.measurements,
-     xlab=curve.parameter_name, xscale=curve.parameter_scale)</code></pre><p><img src="../img/workflows_learning_curves.png" alt/></p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../getting_started/">« Getting Started</a><a class="docs-footer-nextpage" href="../machines/">Machines »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 27 December 2026 20:31">Sunday 27 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+                       verbosity=0)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">(parameter_name = &quot;n&quot;, parameter_scale = :log10, parameter_values = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11  …  281, 324, 373, 429, 494, 569, 655, 754, 869, 1000], measurements = [7.20873067782343 4.805820451882287 4.004850376568572 9.611640903764574; 7.20873067782343 4.805820451882287 4.004850376568572 9.611640903764574; … ; 1.2988876546592991 1.2859783750429257 1.2898251176423021 1.2569963961422328; 1.2933619051436662 1.2867095746387602 1.2956293095827098 1.2590477672053495])</code></pre><pre><code class="language-julia hljs">plot(curve.parameter_values, curve.measurements,
+     xlab=curve.parameter_name, xscale=curve.parameter_scale)</code></pre><p><img src="../img/workflows_learning_curves.png" alt/></p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../getting_started/">« Getting Started</a><a class="docs-footer-nextpage" href="../machines/">Machines »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Monday 28 December 2026 19:18">Monday 28 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

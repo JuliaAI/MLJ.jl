@@ -22,24 +22,24 @@ mach = machine(iterated_model, X, y)</code></pre><pre><code class="language-juli
 loss = 0.6783925826876958
 loss = 0.6617396714848148
 loss = 0.6465037721147477
-loss = 0.6343233070316051
+loss = 0.6343233070316052
 loss = 0.6233121027953136
 loss = 0.6123569593783922
 loss = 0.6033080260832655
 loss = 0.5950173580932017
 loss = 0.587483145293529
 loss = 0.5806451077649674
-loss = 0.5744479632507543
+loss = 0.5744479632507544
 loss = 0.5693513087246797
 loss = 0.5642781613756938
 loss = 0.5596262162101271
-loss = 0.5558287983370617
-loss = 0.5525108626619549
+loss = 0.5558287983370618
+loss = 0.5525108626619548
 loss = 0.5502145660545203
-loss = 0.5477504331517312
+loss = 0.5477504331517313
 loss = 0.5456720219595506
-loss = 0.5444732119729635
-loss = 0.5430820430715362
+loss = 0.5444732119729634
+loss = 0.5430820430715363
 loss = 0.5425193583226976
 loss = 0.5416864743841792
 loss = 0.541713921747472
@@ -54,8 +54,8 @@ loss = 0.5423885669798731
 trained Machine; does not cache data
   model: ProbabilisticIteratedModel(model = EvoTreeClassifier(loss = mlogloss, …), …)
   args:
-    1:	Source @242 ⏎ Table{AbstractVector{Continuous}}
-    2:	Source @142 ⏎ AbstractVector{Multiclass{2}}</code></pre><p>As detailed under <a href="#MLJIteration.IteratedModel"><code>IteratedModel</code></a> below, the specified <code>controls</code> are repeatedly applied in sequence to a <em>training machine</em>, constructed under the hood, until one of the controls triggers a stop. Here <code>Step(5)</code> means &quot;Compute 5 more iterations&quot; (in this case starting from none); <code>Patience(2)</code> means &quot;Stop at the end of the control cycle if there have been 2 consecutive drops in the log loss&quot;; and <code>NumberLimit(100)</code> is a safeguard ensuring a stop after 100 control cycles (500 iterations). See <a href="#Controls-provided">Controls provided</a> below for a complete list.</p><p>For each control it&#39;s evolving internal state is recorded in a <em>trace</em> accessed like this:</p><pre><code class="language-julia-repl hljs" style="display:block;">julia&gt; traces = report(mach).traces</code><code class="nohighlight hljs ansi" style="display:block;">4-element Vector{Any}:
+    1:	Source @944 ⏎ Table{AbstractVector{Continuous}}
+    2:	Source @610 ⏎ AbstractVector{Multiclass{2}}</code></pre><p>As detailed under <a href="#MLJIteration.IteratedModel"><code>IteratedModel</code></a> below, the specified <code>controls</code> are repeatedly applied in sequence to a <em>training machine</em>, constructed under the hood, until one of the controls triggers a stop. Here <code>Step(5)</code> means &quot;Compute 5 more iterations&quot; (in this case starting from none); <code>Patience(2)</code> means &quot;Stop at the end of the control cycle if there have been 2 consecutive drops in the log loss&quot;; and <code>NumberLimit(100)</code> is a safeguard ensuring a stop after 100 control cycles (500 iterations). See <a href="#Controls-provided">Controls provided</a> below for a complete list.</p><p>For each control it&#39;s evolving internal state is recorded in a <em>trace</em> accessed like this:</p><pre><code class="language-julia-repl hljs" style="display:block;">julia&gt; traces = report(mach).traces</code><code class="nohighlight hljs ansi" style="display:block;">4-element Vector{Any}:
  ControlTrace{&lt;:Step}, ending (new_iterations = 140, new_steps = 28)
  ControlTrace{&lt;:WithLossDo}, ending (loss = 0.5423885669798731, called_back = 0.5423885669798731)
  ControlTrace{&lt;:Patience}, ending (loss = 0.5423885669798731, n_increases = 2)
@@ -68,7 +68,7 @@ trained Machine; does not cache data
  0.6783925826876958
  0.6617396714848148
  0.6465037721147477
- 0.6343233070316051</code></pre><p>Because iteration is implemented as a wrapper, the &quot;self-iterating&quot; model can be evaluated using cross-validation, say, and the number of iterations on each fold will generally be different:</p><pre><code class="language-julia hljs">e = evaluate!(mach, resampling=CV(nfolds=3), measure=log_loss, verbosity=0);
+ 0.6343233070316052</code></pre><p>Because iteration is implemented as a wrapper, the &quot;self-iterating&quot; model can be evaluated using cross-validation, say, and the number of iterations on each fold will generally be different:</p><pre><code class="language-julia hljs">e = evaluate!(mach, resampling=CV(nfolds=3), measure=log_loss, verbosity=0);
 map(e.report_per_fold) do r
     r.n_iterations
 end</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">3-element Vector{Int64}:
@@ -94,24 +94,24 @@ iterated_model = IteratedModel(
 )
 mach = machine(iterated_model, X, y)</code></pre><pre><code class="language-julia-repl hljs" style="display:block;">julia&gt; fit!(mach)</code><code class="nohighlight hljs ansi" style="display:block;">[ Info: Training machine(DeterministicIteratedModel(model = DeterministicTunedModel(model = RidgeRegressor(lambda = 1.0, …), …), …), …).
 [ Info: No iteration parameter specified. Using `iteration_parameter=:(n)`. 
-[ Info: final loss: 3.893331067695891
-[ Info: final training loss: 3.893331067695891
+[ Info: final loss: 3.8933310676958404
+[ Info: final training loss: 3.8933310676958404
 [ Info: Stop triggered by NumberSinceBest(20) stopping criterion. 
 [ Info: Total of 60 iterations. 
 trained Machine; does not cache data
   model: DeterministicIteratedModel(model = DeterministicTunedModel(model = RidgeRegressor(lambda = 1.0, …), …), …)
   args:
-    1:	Source @823 ⏎ Table{AbstractVector{Continuous}}
-    2:	Source @324 ⏎ AbstractVector{Continuous}</code></pre><pre><code class="language-julia-repl hljs" style="display:block;">julia&gt; report(mach).model_report.best_model</code><code class="nohighlight hljs ansi" style="display:block;">RidgeRegressor(
+    1:	Source @859 ⏎ Table{AbstractVector{Continuous}}
+    2:	Source @206 ⏎ AbstractVector{Continuous}</code></pre><pre><code class="language-julia-repl hljs" style="display:block;">julia&gt; report(mach).model_report.best_model</code><code class="nohighlight hljs ansi" style="display:block;">RidgeRegressor(
   lambda = 0.3809484010529411,
   fit_intercept = true,
   penalize_intercept = false,
   scale_penalty_with_samples = true,
   solver = nothing)</code></pre><p>We can use <code>mach</code> here to directly obtain predictions using the optimal model (trained on all data), as in</p><pre><code class="language-julia-repl hljs" style="display:block;">julia&gt; predict(mach, selectrows(X, 1:4))</code><code class="nohighlight hljs ansi" style="display:block;">4-element Vector{Float64}:
- 31.305322173987165
- 25.209618923394142
- 29.921969114513853
- 29.232826153862668</code></pre><h2 id="Custom-controls"><a class="docs-heading-anchor" href="#Custom-controls">Custom controls</a><a id="Custom-controls-1"></a><a class="docs-heading-anchor-permalink" href="#Custom-controls" title="Permalink"></a></h2><p>Under the hood, control in MLJIteration is implemented using <a href="https://github.com/ablaom/IterationControl.jl">IterationControl.jl</a>. Rather than iterating a training machine directly, we iterate a wrapped version of this object, which includes other information that a control may want to access, such as the MLJ evaluation object. This information is summarized under <a href="#The-training-machine-wrapper">The training machine wrapper</a> below.</p><p>Controls must implement two <code>update!</code> methods, one for initializing the control&#39;s <em>state</em> on the first application of the control (this state being external to the control <code>struct</code>) and one for all subsequent control applications, which generally updates the state as well. There are two optional methods: <code>done</code>, for specifying conditions triggering a stop, and <code>takedown</code> for specifying actions to perform at the end of controlled training.</p><p>We summarize the training algorithm, as it relates to controls, after giving a simple example.</p><h3 id="Example-1-Non-uniform-iteration-steps"><a class="docs-heading-anchor" href="#Example-1-Non-uniform-iteration-steps">Example 1 - Non-uniform iteration steps</a><a id="Example-1-Non-uniform-iteration-steps-1"></a><a class="docs-heading-anchor-permalink" href="#Example-1-Non-uniform-iteration-steps" title="Permalink"></a></h3><p>Below we define a control, <code>IterateFromList(list)</code>, to train, on each application of the control, until the iteration count reaches the next value in a user-specified <code>list</code>, triggering a stop when the <code>list</code> is exhausted. For example, to train on iteration counts on a log scale, one might use <code>IterateFromList([round(Int, 10^x) for x in range(1, 2, length=10)]</code>.</p><p>In the code, <code>wrapper</code> is an object that wraps the training machine (see above). The variable <code>n</code> is a counter for control cycles (unused in this example).</p><pre><code class="language-julia hljs">import IterationControl # or MLJ.IterationControl
+ 31.305322173986568
+ 25.209618923394125
+ 29.921969114513814
+ 29.232826153862774</code></pre><h2 id="Custom-controls"><a class="docs-heading-anchor" href="#Custom-controls">Custom controls</a><a id="Custom-controls-1"></a><a class="docs-heading-anchor-permalink" href="#Custom-controls" title="Permalink"></a></h2><p>Under the hood, control in MLJIteration is implemented using <a href="https://github.com/ablaom/IterationControl.jl">IterationControl.jl</a>. Rather than iterating a training machine directly, we iterate a wrapped version of this object, which includes other information that a control may want to access, such as the MLJ evaluation object. This information is summarized under <a href="#The-training-machine-wrapper">The training machine wrapper</a> below.</p><p>Controls must implement two <code>update!</code> methods, one for initializing the control&#39;s <em>state</em> on the first application of the control (this state being external to the control <code>struct</code>) and one for all subsequent control applications, which generally updates the state as well. There are two optional methods: <code>done</code>, for specifying conditions triggering a stop, and <code>takedown</code> for specifying actions to perform at the end of controlled training.</p><p>We summarize the training algorithm, as it relates to controls, after giving a simple example.</p><h3 id="Example-1-Non-uniform-iteration-steps"><a class="docs-heading-anchor" href="#Example-1-Non-uniform-iteration-steps">Example 1 - Non-uniform iteration steps</a><a id="Example-1-Non-uniform-iteration-steps-1"></a><a class="docs-heading-anchor-permalink" href="#Example-1-Non-uniform-iteration-steps" title="Permalink"></a></h3><p>Below we define a control, <code>IterateFromList(list)</code>, to train, on each application of the control, until the iteration count reaches the next value in a user-specified <code>list</code>, triggering a stop when the <code>list</code> is exhausted. For example, to train on iteration counts on a log scale, one might use <code>IterateFromList([round(Int, 10^x) for x in range(1, 2, length=10)]</code>.</p><p>In the code, <code>wrapper</code> is an object that wraps the training machine (see above). The variable <code>n</code> is a counter for control cycles (unused in this example).</p><pre><code class="language-julia hljs">import IterationControl # or MLJ.IterationControl
 
 struct IterateFromList
     list::Vector{&lt;:Int} # list of iteration parameter values
@@ -362,4 +362,4 @@ julia&gt; traces[2].number
     control,
     f=x-&gt;(@info &quot;`$(typeof(control))` state: $x; x)&quot;,
     raw_state=false,
-)</code></pre><p>Wrap <code>control</code> to give access to the public form of its internal state (which is also the object accumulated by the corresponding <a href="#IterationControl.ControlTrace"><code>ControlTrace</code></a> returned by <a href="#IterationControl.train!"><code>IterationControl.train!</code></a>). Acts exactly like <code>control</code> except that <code>f</code> is called on current state. If <code>f</code> is not specified, the control type and state are logged to <code>Info</code> at every update. Useful for debugging custom controls.</p><p>If <code>raw_state=true</code>, then the raw internal state is accessed instead. <strong>Warning:</strong> The form of the raw state can change in any new release of IterationControls.jl.</p></div><a class="docs-sourcelink" target="_blank" href="https://github.com/JuliaAI/IterationControl.jl/blob/v0.6.1/src/wrapped_controls.jl#L38-L54">source</a></section></details></article><article><details class="docstring" open="true"><summary id="IterationControl.composite"><a class="docstring-binding" href="#IterationControl.composite"><code>IterationControl.composite</code></a> — <span class="docstring-category">Function</span></summary><section><div><pre><code class="language-julia hljs">composite(controls...)</code></pre><p>Construct an iteration control that applies the specified <code>controls</code> in sequence. Mainly intended for internal use by IterationControls.jl.</p></div><a class="docs-sourcelink" target="_blank" href="https://github.com/JuliaAI/IterationControl.jl/blob/v0.6.1/src/composite_controls.jl#L16-L22">source</a></section></details></article></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../learning_curves/">« Learning Curves</a><a class="docs-footer-nextpage" href="../correcting_class_imbalance/">Correcting Class Imbalance »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 27 December 2026 20:31">Sunday 27 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+)</code></pre><p>Wrap <code>control</code> to give access to the public form of its internal state (which is also the object accumulated by the corresponding <a href="#IterationControl.ControlTrace"><code>ControlTrace</code></a> returned by <a href="#IterationControl.train!"><code>IterationControl.train!</code></a>). Acts exactly like <code>control</code> except that <code>f</code> is called on current state. If <code>f</code> is not specified, the control type and state are logged to <code>Info</code> at every update. Useful for debugging custom controls.</p><p>If <code>raw_state=true</code>, then the raw internal state is accessed instead. <strong>Warning:</strong> The form of the raw state can change in any new release of IterationControls.jl.</p></div><a class="docs-sourcelink" target="_blank" href="https://github.com/JuliaAI/IterationControl.jl/blob/v0.6.1/src/wrapped_controls.jl#L38-L54">source</a></section></details></article><article><details class="docstring" open="true"><summary id="IterationControl.composite"><a class="docstring-binding" href="#IterationControl.composite"><code>IterationControl.composite</code></a> — <span class="docstring-category">Function</span></summary><section><div><pre><code class="language-julia hljs">composite(controls...)</code></pre><p>Construct an iteration control that applies the specified <code>controls</code> in sequence. Mainly intended for internal use by IterationControls.jl.</p></div><a class="docs-sourcelink" target="_blank" href="https://github.com/JuliaAI/IterationControl.jl/blob/v0.6.1/src/composite_controls.jl#L16-L22">source</a></section></details></article></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../learning_curves/">« Learning Curves</a><a class="docs-footer-nextpage" href="../correcting_class_imbalance/">Correcting Class Imbalance »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Monday 28 December 2026 19:18">Monday 28 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
