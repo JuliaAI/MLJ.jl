@@ -676,8 +676,8 @@ function MLJBase.prefit(composite::TwoViewRegressor, verbosity, X, y)
     X1 = transform(machine(FeatureSelector(features=composite.features1), Xs), Xs)
     X2 = transform(machine(FeatureSelector(features=composite.features2), Xs), Xs)
 
-    y1 = predict(machine(composite.model1, X1, ys), X1)
-    y2 = predict(machine(composite.model2, X2, ys), X2)
+    y1 = predict(machine(:model1, X1, ys), X1)
+    y2 = predict(machine(:model2, X2, ys), X2)
 
     yhat = 0.5 * y1 + 0.5 * y2
     return (predict=yhat,)
