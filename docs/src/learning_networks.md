@@ -243,8 +243,10 @@ data). We demonstrate the process by way of examples of increasing complexity:
 - [Example C - Blending predictions and exposing internal network state in reports](@ref)
 - [Example D - Multiple nodes pointing to the same machine](@ref)
 - [Example E - Coupling component model hyper-parameters](@ref)
+- [Example F - Models trained on different views of the data](@ref)
+- [Example G - Chaining static transformers with multiple inputs](@ref)
 - [More on defining new nodes](@ref)
-- [Example F - Wrapping a model in a data-dependent tuning strategy](@ref)
+- [Example H - Wrapping a model in a data-dependent tuning strategy](@ref)
 
 
 ### Example A - Mini-pipeline
@@ -378,7 +380,7 @@ include items for the `:preprocessor` component model in that case.
 
 If a component model is not explicitly bound to data in a machine (for example, because it
 is first wrapped in `TunedModel`) then there are ways to explicitly expose associated
-fitted parameters or report items. See Example F below.
+fitted parameters or report items. See Example H below.
 
 ### Example B - Multiple operations: transform and inverse transform
 
@@ -653,6 +655,77 @@ mach = machine(tuned_composite_e, X, y) |> fit!
 report(mach).best_model
 ```
 
+### Example F - Models trained on different views of the data
+
+You can train different component models on different subsets (views) of the input columns
+using `FeatureSelector`, and combine their predictions:
+
+```@example 43
+using MLJ
+import MLJBase
+
+KNNRegressor = @load KNNRegressor pkg=NearestNeighborModels verbosity=0
+DecisionTreeRegressor = @load DecisionTreeRegressor pkg=DecisionTree verbosity=0
+
+mutable struct TwoViewRegressor <: DeterministicNetworkComposite
+    model1
+    model2
+    features1::Vector{Symbol}
+    features2::Vector{Symbol}
+end
+
+function MLJBase.prefit(composite::TwoViewRegressor, verbosity, X, y)
+    Xs = source(X)
+    ys = source(y)
+
+    X1 = transform(machine(FeatureSelector(features=composite.features1), Xs), Xs)
+    X2 = transform(machine(FeatureSelector(features=composite.features2), Xs), Xs)
+
+    y1 = predict(machine(:model1, X1, ys), X1)
+    y2 = predict(machine(:model2, X2, ys), X2)
+
+    yhat = 0.5 * y1 + 0.5 * y2
+    return (predict=yhat,)
+end
+
+X, y = make_regression(50, 4)
+model = TwoViewRegressor(
+    KNNRegressor(),
+    DecisionTreeRegressor(),
+    [:x1, :x2],
+    [:x3, :x4],
+)
+mach = machine(model, X, y) |> fit!
+predict(mach, X)
+```
+
+### Example G - Chaining static transformers with multiple inputs
+
+For a `StaticNetworkComposite` that accepts multiple inputs in `transform(mach, X1, X2)`,
+define a single `source()` node (which receives the tuple `(X1, X2)` at `transform` time)
+and extract each input before chaining transformations:
+
+```@example 44
+using MLJ
+import MLJBase
+
+mutable struct StaticChain <: StaticNetworkComposite
+    scale::Float64
+end
+
+function MLJBase.prefit(composite::StaticChain, verbosity)
+    Xs = source()
+    x1 = node(first, Xs)
+    x2 = node(last, Xs)
+    combined = node((a, b) -> a .+ b, x1, x2)
+    scaled = node(z -> composite.scale .* z, combined)
+    return (transform=scaled,)
+end
+
+mach = machine(StaticChain(2.0))
+transform(mach, [1.0, 2.0], [3.0, 4.0])
+```
+
 ## More on defining new nodes
 
 Overloading ordinary functions for nodes has already been discussed [above](@ref
@@ -729,7 +802,7 @@ N = Node(()-> 42)
 N()
 ```
 
-Example F below demonstrates the use of static and dynamic nodes. For more details, see
+Example H below demonstrates the use of static and dynamic nodes. For more details, see
 the [`node`](@ref) docstring.
 
 There is also an experimental macro [`@node`](@ref). If `Z` is an `AbstractNode` (`Z =
@@ -765,7 +838,7 @@ W()
 source.
 
 
-### Example F - Wrapping a model in a data-dependent tuning strategy
+### Example H - Wrapping a model in a data-dependent tuning strategy
 
 When the regularization parameter of a [Lasso
 model](https://en.wikipedia.org/wiki/Lasso_(statistics)) is optimized, one commonly
