@@ -6,7 +6,7 @@ fit to some actual real data.
 
 MLJ has a set of functions - `make_blobs`, `make_circles`,
 `make_moons` and `make_regression` (closely resembling functions in
-[scikit-learn](https://scikit-learn.org/stable/datasets/index.html#generated-datasets)
+[scikit-learn](https://scikit-learn.org/stable/datasets/sample_generators.html)
 of the same name) - for generating synthetic data sets. These are
 useful for testing machine learning models (e.g., testing user-defined
 composite models; see [Composing Models](@ref))

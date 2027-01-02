@@ -157,7 +157,7 @@ discussions on that issue, but must recuse themselves from voting on the issue.
 
 Changes to this governance document may be proposed by any member of the MLJ Community, by
 opening a pull request (PR). The source of this document resides at
-[github.com/JuliaA/MLJ/GOVERNANCE.md](https://github.com/JuliaA/GOVERNANCE.md).  The
+[github.com/JuliaAI/MLJ.jl/GOVERNANCE.md](https://github.com/JuliaAI/MLJ.jl/blob/dev/GOVERNANCE.md).  The
 Steering Council may immediately merge requests that do not materially effect the rules of
 governance. Such changes include correcting false information and updating the lists of
 Council or Committee members. Proposals materially effecting the rules of governance must
